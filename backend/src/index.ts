@@ -7,6 +7,7 @@ import { startKseSync } from "./modules/kse-sync/sync";
 import { startDisclosureSync } from "./modules/disclosure/disclosure.service";
 import { pruneOldAudit } from "./db/repositories/cms.repository";
 import { startOracleSync } from "./integrations/oracle/oracle.sync";
+import { startQuikSync } from "./integrations/quik-reports/quik.auctions";
 
 async function main() {
   await initDb();
@@ -24,6 +25,8 @@ async function main() {
   startDisclosureSync();
   // Итоги торгов из торговой системы (Oracle 8i) — только при ORACLE_SYNC=on, раз в ORACLE_SYNC_MINUTES минут.
   startOracleSync();
+  // Результаты аукционов ГЦБ из QUIK Reports (PostgreSQL) — если задано POSTGRES_QUIK_*, раз в QUIK_SYNC_MINUTES минут.
+  startQuikSync();
   // Журнал аудита — записи старше года удаляем раз в сутки.
   const pruneAudit = () => void pruneOldAudit().catch((error) => console.warn("audit prune:", error));
   pruneAudit();

@@ -69,6 +69,8 @@ export type AuctionResults = {
     maxYield: number | null;
     avgYield: number | null;
     coupon: number | null;
+    /** Откуда строка: kse — таблица mod_auction_result старого сайта kse.kg, quik — база QUIK Reports. */
+    source?: "kse" | "quik";
   }[];
 };
 export type VolumeGs = { gkv: { date: string; volume: number }[]; gko: { date: string; volume: number }[] };
@@ -150,6 +152,39 @@ export async function loadMembers(): Promise<Members | null> {
 }
 
 /** Результаты аукционов ГЦБ из нашей базы (заполняется мостом из аукционной системы Oracle). Недоступно — null. */
+/** Результаты аукционов ГЦБ из торговой системы QUIK (база QUIK Reports, снимок в нашей базе). */
+export type QuikAuctions = {
+  data: {
+    rows: {
+      date: string;
+      classCode: string;
+      kind: "gko" | "gkv";
+      code: string;
+      auctionId: string;
+      /** Объём предложения, спрос, продажа — тыс. сом. */
+      offer: number | null;
+      demand: number | null;
+      sold: number | null;
+      /** Доходность по удовлетворённым заявкам, %. */
+      minYield: number | null;
+      maxYield: number | null;
+      avgYield: number | null;
+    }[];
+  };
+  fetchedAt: string;
+  checkedAt: string;
+  error: string | null;
+};
+
+export async function loadQuikAuctions(): Promise<QuikAuctions | null> {
+  try {
+    const response = await fetch(`${apiUrl}/api/public/quik/auctions`, { cache: "no-store" });
+    return response.ok ? ((await response.json()) as QuikAuctions) : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function loadGcbAuctions(): Promise<AuctionResults | null> {
   try {
     const response = await fetch(`${apiUrl}/api/public/oracle/auctions`, { cache: "no-store" });

@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Logo } from "@/components/Logo";
 import { LocaleTabs } from "@/components/admin/LocaleTabs";
 import { PrimaryNavManager } from "@/components/admin/PrimaryNavManager";
@@ -11,6 +12,7 @@ import { incompleteTranslation, isLocaleValueFilled, readLocaleField, writeLocal
 import { resolveMenuHref, suggestedMenuHref } from "@/lib/cms/menu-href";
 import type { CmsI18n, CmsMenuItem, CmsPage, PublishStatus } from "@/lib/cms/types";
 import css from "@/app/admin/admin.module.css";
+import ui from "./MenuManager.module.css";
 
 const empty: Omit<CmsMenuItem, "id"> = {
   label: "",
@@ -82,6 +84,20 @@ export function MenuManager() {
     if (item) startEdit(item);
     else if (page) setPageOnly(page);
   }
+
+  // Окно формы закрывается клавишей Esc.
+  const dialogOpen = Boolean(editing || pageOnly);
+  useEffect(() => {
+    if (!dialogOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setEditing(null);
+      setPageDraft(null);
+      setPageOnly(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [dialogOpen]);
 
   function attachPage(href: string, keepId: boolean) {
     const match = pages.find((page) => page.path === href);
@@ -248,9 +264,6 @@ export function MenuManager() {
     <>
       <p className={css.kicker}>CMS · КФБ</p>
       <h1>Меню и страницы</h1>
-      <p className={css.lead}>
-        Пункт шапки и текст страницы правятся здесь. Название обязательно на русском, кыргызском и английском. Если ссылка внутренняя, ниже тот же текст, который видит посетитель.
-      </p>
       {error ? <p className={css.error}>{error}</p> : null}
 
       <PrimaryNavManager items={primaryItems} busy={busy} mutate={mutate} setError={setError} />
@@ -280,14 +293,44 @@ export function MenuManager() {
         </div>
 
         {editing ? (
+          <Overlay>
+          <div
+            className={ui.backdrop}
+            role="presentation"
+            onClick={(event) => {
+              if (event.target !== event.currentTarget) return;
+              setEditing(null);
+              setPageDraft(null);
+            }}
+          >
           <form
-            className={`${css.form} ${css.menuForm}`}
+            className={`${css.form} ${ui.dialog}`}
+            role="dialog"
+            aria-modal="true"
+            aria-label={editing.id ? "Изменить пункт меню" : "Новый пункт меню"}
             onSubmit={(event) => {
               event.preventDefault();
               void save();
             }}
           >
-            <p className={css.menuFormHint}>{formHint(menu, editing)}</p>
+            <div className={ui.dialogHead}>
+              <div>
+                <small>{editing.id ? "Изменить пункт" : "Новый пункт"}</small>
+                <b>{editing.label || "Без названия"}</b>
+                <span className={ui.fieldHint}>{formHint(menu, editing)}</span>
+              </div>
+              <button
+                type="button"
+                className={ui.close}
+                aria-label="Закрыть"
+                onClick={() => {
+                  setEditing(null);
+                  setPageDraft(null);
+                }}
+              >
+                ×
+              </button>
+            </div>
             <div className={css.fields}>
               <LocaleTabs
                 lang={lang}
@@ -304,7 +347,7 @@ export function MenuManager() {
                 item={contentHref && pageDraft ? { label: editing.label ?? "", lead: pageDraft.lead, body: pageDraft.body } : editing}
               />
               <label className={css.field}>
-                <span>Название</span>
+                <span>Название в меню</span>
                 <input
                   value={readLocaleField(editing, lang, "label")}
                   onChange={(event) => setLabel(event.target.value)}
@@ -312,7 +355,7 @@ export function MenuManager() {
                 />
               </label>
               <label className={css.field}>
-                <span>Ссылка</span>
+                <span>Адрес страницы</span>
                 <input
                   list="menu-paths"
                   value={editing.href ?? ""}
@@ -322,8 +365,9 @@ export function MenuManager() {
                     setEditing({ ...editing, href });
                     attachPage(href, true);
                   }}
-                  placeholder="появится из названия"
+                  placeholder="заполнится сам по названию"
                 />
+                <small className={ui.fieldHint}>Заполняется автоматически. Менять — только если пункт ведёт на другой сайт или на уже существующую страницу.</small>
                 {editing.href?.startsWith("/") && editing.href !== "/" ? (
                   <a className={css.menuFormHint} href={editing.href} target="_blank" rel="noreferrer">
                     Открыть на сайте →
@@ -331,7 +375,7 @@ export function MenuManager() {
                 ) : null}
               </label>
               <label className={`${css.field} ${css.wide}`}>
-                <span>Где показать</span>
+                <span>Где находится в меню</span>
                 <select
                   value={editing.parentId ?? ""}
                   onChange={(event) => setParent(event.target.value || null)}
@@ -356,7 +400,7 @@ export function MenuManager() {
               {contentHref && pageDraft ? (
                 <>
                   <label className={`${css.field} ${css.wide}`}>
-                    <span>Лид</span>
+                    <span>Подзаголовок страницы (необязательно)</span>
                     <input value={readLocaleField(pageDraft, lang, "lead")} onChange={(event) => setPageField("lead", event.target.value)} />
                   </label>
                   <div className={css.wide}>
@@ -370,13 +414,13 @@ export function MenuManager() {
                     />
                   </div>
                   <label className={css.field}>
-                    <span>Статус страницы</span>
+                    <span>Показывать страницу на сайте</span>
                     <select
                       value={pageDraft.status}
                       onChange={(event) => setPageDraft({ ...pageDraft, status: event.target.value as PublishStatus })}
                     >
-                      <option value="published">published</option>
-                      <option value="draft">draft</option>
+                      <option value="published">Да — опубликована</option>
+                      <option value="draft">Нет — черновик</option>
                     </select>
                   </label>
                 </>
@@ -398,29 +442,30 @@ export function MenuManager() {
               </button>
             </div>
           </form>
+          </div>
+          </Overlay>
         ) : null}
 
         {active ? (
           <div className={css.menuDrop}>
             <div className={css.menuDropHead}>
               <div>
-                <small>Выпадающий список</small>
+                <small>Раздел шапки · выпадающий список</small>
                 <b>{active.label}</b>
                 <code>{active.href}</code>
               </div>
               <div className={css.menuActions}>
-                <button className={css.ghost} disabled={busy || sections[0]?.id === active.id} type="button" onClick={() => void move(active, -1)}>
-                  ←
-                </button>
-                <button className={css.ghost} disabled={busy || sections[sections.length - 1]?.id === active.id} type="button" onClick={() => void move(active, 1)}>
-                  →
-                </button>
                 <button className={css.ghost} type="button" onClick={() => startEdit(active)}>
-                  Изменить
+                  Изменить раздел
                 </button>
-                <button className={css.danger} disabled={busy} type="button" onClick={() => void remove(active)}>
-                  Удалить
-                </button>
+                <MoreMenu
+                  label={`Действия с разделом «${active.label}»`}
+                  actions={[
+                    { label: "← Левее", disabled: busy || sections[0]?.id === active.id, run: () => void move(active, -1) },
+                    { label: "→ Правее", disabled: busy || sections[sections.length - 1]?.id === active.id, run: () => void move(active, 1) },
+                    { label: "Удалить раздел", danger: true, disabled: busy, run: () => void remove(active) },
+                  ]}
+                />
               </div>
             </div>
 
@@ -432,11 +477,11 @@ export function MenuManager() {
                     return (
                       <section className={css.menuGroup} key={item.id} data-edit={editing?.id === item.id ? "true" : undefined}>
                         <div className={css.menuGroupTitle}>
-                          <div>
+                          <button type="button" className={ui.tileButton} onClick={() => startEdit(item)}>
                             <small>Группа в списке</small>
                             <b>{item.label}</b>
-                          </div>
-                          <ItemActions busy={busy} item={item} siblings={dropdown} onEdit={startEdit} onMove={move} onRemove={remove} />
+                          </button>
+                          <ItemActions busy={busy} item={item} siblings={dropdown} onMove={move} onRemove={remove} />
                         </div>
                         <div className={css.menuGroupItems}>
                           {nested.map((child) => (
@@ -468,11 +513,7 @@ export function MenuManager() {
                       onEdit={startEdit}
                       onMove={move}
                       onRemove={remove}
-                      extra={
-                        <button className={css.ghost} type="button" onClick={() => startCreate(item.id)}>
-                          + внутрь
-                        </button>
-                      }
+                      onAddInside={() => startCreate(item.id)}
                     />
                   );
                 })}
@@ -510,13 +551,33 @@ export function MenuManager() {
         </div>
         <p className={css.menuEmpty}>Адреса, которых нет в меню. Текст пунктов шапки редактируется выше, в карточке пункта.</p>
         {pageOnly ? (
+          <Overlay>
+          <div
+            className={ui.backdrop}
+            role="presentation"
+            onClick={(event) => {
+              if (event.target === event.currentTarget) setPageOnly(null);
+            }}
+          >
           <form
-            className={`${css.form} ${css.menuForm}`}
+            className={`${css.form} ${ui.dialog}`}
+            role="dialog"
+            aria-modal="true"
+            aria-label={pageOnly.id ? "Изменить страницу" : "Новая страница"}
             onSubmit={(event) => {
               event.preventDefault();
               void saveOrphan();
             }}
           >
+            <div className={ui.dialogHead}>
+              <div>
+                <small>{pageOnly.id ? "Изменить страницу" : "Новая страница"}</small>
+                <b>{pageOnly.title || "Без названия"}</b>
+              </div>
+              <button type="button" className={ui.close} aria-label="Закрыть" onClick={() => setPageOnly(null)}>
+                ×
+              </button>
+            </div>
             <div className={css.fields}>
               <LocaleTabs lang={lang} onChange={setLang} i18n={pageOnly.i18n} fields={pageFields} item={pageOnly} />
               <label className={css.field}>
@@ -528,11 +589,12 @@ export function MenuManager() {
                 />
               </label>
               <label className={css.field}>
-                <span>Path</span>
+                <span>Адрес страницы</span>
                 <input value={pageOnly.path ?? ""} onChange={(event) => setPageOnly({ ...pageOnly, path: event.target.value })} required />
+                <small className={ui.fieldHint}>Начинается с «/», например /about/history.</small>
               </label>
               <label className={`${css.field} ${css.wide}`}>
-                <span>Лид</span>
+                <span>Подзаголовок (необязательно)</span>
                 <input
                   value={readLocaleField(pageOnly, lang, "lead")}
                   onChange={(event) => setPageOnly(writeLocaleField(pageOnly, lang, "lead", event.target.value))}
@@ -557,6 +619,8 @@ export function MenuManager() {
               </button>
             </div>
           </form>
+          </div>
+          </Overlay>
         ) : null}
         {orphans.length ? (
           <div className={css.table}>
@@ -564,7 +628,7 @@ export function MenuManager() {
               <thead>
                 <tr>
                   <th>Страница</th>
-                  <th>Path</th>
+                  <th>Адрес</th>
                   <th>Действия</th>
                 </tr>
               </thead>
@@ -615,37 +679,102 @@ function formHint(menu: CmsMenuItem[], editing: Partial<CmsMenuItem>) {
   return `Появится в группе «${parent.label}» списка «${section?.label ?? "шапка"}»`;
 }
 
+/**
+ * Окно поверх всей админки: рендерится прямо в body, чтобы его не обрезали контейнеры страницы.
+ * Обёртка с adminRoot — чтобы в портале были переменные цветов админки (--admin-*), как в DocumentViewer.
+ */
+function Overlay({ children }: { children: ReactNode }) {
+  return createPortal(
+    <div className={css.adminRoot} style={{ minHeight: 0, background: "none" }}>
+      {children}
+    </div>,
+    document.body,
+  );
+}
+
+type MoreAction = { label: string; run: () => void; disabled?: boolean; danger?: boolean };
+
+/** Кнопка «⋯» со списком действий; после выбора список закрывается. */
+function MoreMenu({ label, actions }: { label: string; actions: MoreAction[] }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+
+  // Открыто только одно «⋯»: открыли это — остальные закрываются. Клик мимо или Esc — закрыть.
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const onToggle = () => {
+      if (!node.open) return;
+      document.querySelectorAll<HTMLDetailsElement>(`details.${ui.more}[open]`).forEach((other) => {
+        if (other !== node) other.removeAttribute("open");
+      });
+    };
+    const onPointer = (event: PointerEvent) => {
+      if (node.open && !node.contains(event.target as Node)) node.removeAttribute("open");
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && node.open) node.removeAttribute("open");
+    };
+    node.addEventListener("toggle", onToggle);
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      node.removeEventListener("toggle", onToggle);
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  return (
+    <details ref={ref} className={ui.more}>
+      <summary aria-label={label} title="Действия">
+        ⋯
+      </summary>
+      <div className={ui.moreList}>
+        {actions.map((action) => (
+          <button
+            key={action.label}
+            type="button"
+            className={action.danger ? ui.danger : undefined}
+            disabled={action.disabled}
+            onClick={(event) => {
+              event.currentTarget.closest("details")?.removeAttribute("open");
+              action.run();
+            }}
+          >
+            {action.label}
+          </button>
+        ))}
+      </div>
+    </details>
+  );
+}
+
 function ItemActions({
   item,
   siblings,
   busy,
-  onEdit,
   onMove,
   onRemove,
+  onAddInside,
 }: {
   item: CmsMenuItem;
   siblings: CmsMenuItem[];
   busy: boolean;
-  onEdit: (item: CmsMenuItem) => void;
   onMove: (item: CmsMenuItem, dir: -1 | 1) => Promise<void>;
   onRemove: (item: CmsMenuItem) => Promise<void>;
+  onAddInside?: () => void;
 }) {
   const index = siblings.findIndex((row) => row.id === item.id);
   return (
-    <div className={css.menuActions}>
-      <button className={css.ghost} disabled={busy || index <= 0} type="button" onClick={() => void onMove(item, -1)}>
-        ↑
-      </button>
-      <button className={css.ghost} disabled={busy || index === siblings.length - 1} type="button" onClick={() => void onMove(item, 1)}>
-        ↓
-      </button>
-      <button className={css.ghost} type="button" onClick={() => onEdit(item)}>
-        Изменить
-      </button>
-      <button className={css.danger} disabled={busy} type="button" onClick={() => void onRemove(item)}>
-        Удалить
-      </button>
-    </div>
+    <MoreMenu
+      label={`Действия с «${item.label}»`}
+      actions={[
+        { label: "↑ Выше", disabled: busy || index <= 0, run: () => void onMove(item, -1) },
+        { label: "↓ Ниже", disabled: busy || index === siblings.length - 1, run: () => void onMove(item, 1) },
+        ...(onAddInside ? [{ label: "+ Добавить пункт внутрь", run: onAddInside }] : []),
+        { label: "Удалить", danger: true, disabled: busy, run: () => void onRemove(item) },
+      ]}
+    />
   );
 }
 
@@ -654,7 +783,7 @@ function MenuTile({
   siblings,
   busy,
   editingId,
-  extra,
+  onAddInside,
   onEdit,
   onMove,
   onRemove,
@@ -663,18 +792,20 @@ function MenuTile({
   siblings: CmsMenuItem[];
   busy: boolean;
   editingId?: string;
-  extra?: ReactNode;
+  onAddInside?: () => void;
   onEdit: (item: CmsMenuItem) => void;
   onMove: (item: CmsMenuItem, dir: -1 | 1) => Promise<void>;
   onRemove: (item: CmsMenuItem) => Promise<void>;
 }) {
   return (
     <article className={css.menuTile} data-edit={editingId === item.id ? "true" : undefined}>
-      <b>{item.label}</b>
-      <code>{item.href}</code>
-      <div className={css.menuTileActions}>
-        {extra}
-        <ItemActions busy={busy} item={item} siblings={siblings} onEdit={onEdit} onMove={onMove} onRemove={onRemove} />
+      <div className={ui.tileRow}>
+        <button type="button" className={ui.tileButton} onClick={() => onEdit(item)}>
+          <b>{item.label}</b>
+          <small>{item.href}</small>
+          <span className={ui.editHint}>Нажмите, чтобы изменить</span>
+        </button>
+        <ItemActions busy={busy} item={item} siblings={siblings} onMove={onMove} onRemove={onRemove} onAddInside={onAddInside} />
       </div>
     </article>
   );
