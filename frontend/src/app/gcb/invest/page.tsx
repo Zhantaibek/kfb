@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { GcbView } from "@/components/landing/GcbView";
 import { loadPublicContent } from "@/lib/cms/public";
+import { HubCards } from "@/components/landing/HubCards";
+import { hubGroupFor } from "@/lib/cms/hub-group";
+import ui from "@/app/ui.module.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -21,6 +24,10 @@ export default async function GcbInvestPage() {
         participants={content.gcbParticipants}
         news={content.news.filter((item) => item.tag === gcbNewsTag)}
       />
+      {/* Карточки раздела из админки («Карточки разделов»); нет карточек — блока нет. */}
+      <div className={ui.wrap}>
+        <HubCards items={content.menu} group={hubGroupFor("/gcb/invest")} />
+      </div>
     </main>
   );
 }

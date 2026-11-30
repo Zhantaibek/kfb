@@ -44,6 +44,8 @@ export function HubCards({ items, group }: { items: CmsMenuItem[]; group: string
     .filter((item) => item.group === group)
     .sort((a, b) => a.order - b.order)
     .map((item) => applyLocale(item, lang, ["label"]));
+  // Карточек у раздела нет — блок не выводим (пустая сетка оставила бы лишний отступ).
+  if (!cards.length) return null;
   return (
     <div className={css.hubGrid}>
       {cards.map((item) => (

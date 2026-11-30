@@ -56,3 +56,8 @@ quik-schema.json
 
 # Сломанная/служебная сборка Next.js
 /frontend/.next-broken/
+
+# Резервные копии базы и загруженных файлов — только локально, в git не отправлять
+backup-*.backup
+backup-*.zip
+*.backup

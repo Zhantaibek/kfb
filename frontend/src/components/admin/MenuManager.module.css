@@ -1,0 +1,157 @@
+/* Упрощения раздела «Меню и страницы»: кнопка «⋯», форма окном поверх страницы. */
+
+/* Плитка пункта: вся плитка — кнопка «изменить» */
+.tileButton {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.tileButton:hover b {
+  color: var(--admin-brand-strong);
+}
+.tileButton small {
+  color: var(--admin-muted);
+  font-size: 12px;
+}
+.tileRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.editHint {
+  color: var(--admin-brand-strong);
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.tileButton:hover .editHint,
+.tileButton:focus-visible .editHint {
+  opacity: 1;
+}
+
+/* Кнопка «⋯» с действиями */
+.more {
+  position: relative;
+  flex: none;
+}
+.more summary {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--admin-line);
+  border-radius: 10px;
+  background: var(--admin-surface);
+  color: var(--admin-muted);
+  font-size: 18px;
+  line-height: 1;
+  list-style: none;
+  cursor: pointer;
+}
+.more summary::-webkit-details-marker {
+  display: none;
+}
+.more summary:hover,
+.more[open] summary {
+  border-color: var(--admin-brand);
+  color: var(--admin-ink);
+}
+.moreList {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 30;
+  display: grid;
+  min-width: 210px;
+  padding: 6px;
+  border: 1px solid var(--admin-line);
+  border-radius: 12px;
+  background: var(--admin-surface);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--admin-ink) 18%, transparent);
+}
+.moreList button {
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--admin-ink);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.moreList button:hover:not(:disabled) {
+  background: var(--admin-soft);
+}
+.moreList button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.moreList .danger {
+  color: var(--down);
+}
+
+/* Форма — окном поверх страницы */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: start center;
+  overflow-y: auto;
+  padding: 40px 16px;
+  background: color-mix(in srgb, #000 55%, transparent);
+}
+.dialog {
+  width: min(860px, 100%);
+}
+.dialogHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dialogHead div {
+  display: grid;
+  gap: 2px;
+}
+.dialogHead small {
+  color: var(--admin-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.dialogHead b {
+  font-size: 20px;
+}
+.close {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--admin-line);
+  border-radius: 10px;
+  background: var(--admin-surface);
+  color: var(--admin-muted);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.close:hover {
+  color: var(--admin-ink);
+}
+.fieldHint {
+  color: var(--admin-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+

@@ -4,6 +4,8 @@ import { CmsPageView } from "@/components/CmsPageView";
 import { PageIntro } from "@/components/Forms";
 import { ListingTable, type ListingTableRow } from "@/components/ListingTable";
 import { PublicMain } from "@/components/PublicMain";
+import { HubCards } from "@/components/landing/HubCards";
+import { hubGroupFor } from "@/lib/cms/hub-group";
 import { findPageByPath, loadIssuerData, loadPublicContent } from "@/lib/cms/public";
 
 const path = "/listing";
@@ -12,7 +14,8 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Листинг" };
 
 export default async function ListingPage() {
-  const page = findPageByPath(await loadPublicContent(), path);
+  const content = await loadPublicContent();
+  const page = findPageByPath(content, path);
   if (page) return <CmsPageView page={page} />;
   const { issuers, listing } = await loadIssuerData();
   // Ссылку на карточку даём только тем бумагам, чей эмитент есть в Центре раскрытия информации.
@@ -43,6 +46,8 @@ export default async function ListingPage() {
         title="Листинг"
         lead="Официальный список ценных бумаг, допущенных к торгам на Кыргызской фондовой бирже."
       />
+      {/* Карточки раздела из админки («Карточки разделов» → «Листинг»); нет карточек — блока нет. */}
+      <HubCards items={content.menu} group={hubGroupFor(path)} />
       <ListingTable entries={entries} />
     </PublicMain>
   );

@@ -3,6 +3,7 @@
 import { CollectionManager, type FieldSpec } from "@/components/admin/CollectionManager";
 import { PrimaryNavManager } from "@/components/admin/PrimaryNavManager";
 import { useAdminStore } from "@/lib/cms/client";
+import { hasHubPage, hubGroupFor } from "@/lib/cms/hub-group";
 import type { CmsLandingSection, LandingPage } from "@/lib/cms/types";
 import css from "@/app/admin/admin.module.css";
 
@@ -184,32 +185,36 @@ export function HubCardsManager() {
   const { store, error, busy, mutate, setError } = useAdminStore();
   const menu = store?.menu ?? [];
   const shared = { busy, mutate, setError };
+  // Блок карточек — для каждого раздела строки навигации шапки со своей страницей (внешние ссылки пропускаем).
+  // Добавили раздел в шапку — блок для него появится здесь сам.
+  const sections = menu
+    .filter((item) => item.group === "primary" && !item.parentId && hasHubPage(item.href))
+    .sort((a, b) => a.order - b.order);
   return (
     <>
       <p className={css.kicker}>CMS · КФБ</p>
       <h1>Карточки разделов</h1>
-      <p className={css.lead}>Карточки-ссылки на страницах «О Бирже» (/about) и «Статистика торгов» (/statistics). Каждый пункт сохраняется сразу.</p>
+      <p className={css.lead}>
+        Карточки-ссылки на страницах разделов шапки — по блоку на каждый раздел. Каждый пункт сохраняется сразу. Если в разделе нет карточек, на сайте блок не показывается.
+      </p>
       {error ? <p className={css.error}>{error}</p> : null}
-      <PrimaryNavManager
-        {...shared}
-        items={menu.filter((item) => item.group === "hub-about")}
-        group="hub-about"
-        title="О Бирже"
-        note="Карточки на странице /about."
-        addLabel="+ карточка"
-        emptyText="Карточек нет — раздел пустой."
-        removeText={(item) => `Убрать карточку «${item.label}»? Сама страница останется.`}
-      />
-      <PrimaryNavManager
-        {...shared}
-        items={menu.filter((item) => item.group === "hub-statistics")}
-        group="hub-statistics"
-        title="Статистика торгов"
-        note="Карточки на странице /statistics."
-        addLabel="+ карточка"
-        emptyText="Карточек нет — раздел пустой."
-        removeText={(item) => `Убрать карточку «${item.label}»? Сама страница останется.`}
-      />
+      {!store ? <p className={css.lead}>Загрузка…</p> : null}
+      {sections.map((section) => {
+        const group = hubGroupFor(section.href);
+        return (
+          <PrimaryNavManager
+            key={section.id}
+            {...shared}
+            items={menu.filter((item) => item.group === group)}
+            group={group}
+            title={section.label}
+            note={`Карточки на странице ${section.href}.`}
+            addLabel="+ карточка"
+            emptyText="Карточек нет — на странице раздела блок не показывается."
+            removeText={(item) => `Убрать карточку «${item.label}»? Сама страница останется.`}
+          />
+        );
+      })}
     </>
   );
 }

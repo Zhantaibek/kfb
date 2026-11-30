@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageIntro } from "@/components/Forms";
 import { PublicMain } from "@/components/PublicMain";
-import { loadIssuerData } from "@/lib/cms/public";
+import { loadIssuerData, loadPublicContent } from "@/lib/cms/public";
+import { HubCards } from "@/components/landing/HubCards";
+import { hubGroupFor } from "@/lib/cms/hub-group";
 import ui from "@/app/ui.module.css";
 import css from "./disclosure.module.css";
 
@@ -35,7 +37,7 @@ export const metadata: Metadata = { title: "Центр раскрытия инф
 type Props = { searchParams: Promise<{ page?: string; q?: string }> };
 
 export default async function DisclosurePage({ searchParams }: Props) {
-  const { issuers: all } = await loadIssuerData();
+  const [{ issuers: all }, { menu }] = await Promise.all([loadIssuerData(), loadPublicContent()]);
   const params = await searchParams;
   const q = (params.q ?? "").trim();
   // Поиск по эмитенту, как на kse.kg: без учёта регистра, кавычек и формы собственности в любом месте названия.
@@ -55,6 +57,8 @@ export default async function DisclosurePage({ searchParams }: Props) {
         }
         title="Центр раскрытия информации"
       />
+      {/* Карточки раздела из админки («Карточки разделов»); нет карточек — блока нет. */}
+      <HubCards items={menu} group={hubGroupFor("/disclosure")} />
       <form className={css.search} action="/disclosure" role="search">
         <input name="q" type="search" defaultValue={q} placeholder="Поиск по эмитенту" aria-label="Поиск по эмитенту" />
         <button type="submit" aria-label="Найти">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {
@@ -286,28 +286,142 @@ export function QuotesView({ data, initialQuery = "" }: { data: Quotes; initialQ
 
 /**
  * Тип аукциона — по коду выпуска, как на старом сайте: GD… — векселя ГКВ-12, GBA… — облигации ГКО-2.
- * ГКЮ — заготовка: какие выпуски к ней относятся, пока не определено, раздел пустой.
+ * ГКЮ — выпуски GBQ… (облигации с квартальным купоном, из торговой системы QUIK).
  */
 const auctionTypes = [
   { id: "gkv", label: "ГКВ-12", match: (code: string) => /^GD/i.test(code) },
   { id: "gko", label: "ГКО-2", match: (code: string) => /^GBA/i.test(code) },
-  { id: "gku", label: "ГКЮ", match: () => false },
+  // ГКЮ — выпуски с номером GBQ… (из торговой системы QUIK).
+  { id: "gku", label: "ГКЮ", match: (code: string) => /^GBQ/i.test(code) },
 ] as const;
 
-export function AuctionResultsView({ data }: { data: AuctionResults }) {
-  const [type, setType] = useState<(typeof auctionTypes)[number]["id"]>("gkv");
+const MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+const longDate = (date: Date) => `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()} г.`;
+
+type IssueInfo =
+  | { kind: "bill"; code: string; placement: string; maturity: string }
+  | { kind: "bond"; code: string; label: string; rows: { date: string; sum: string; type: string }[] };
+
+/**
+ * Информация о выпуске по его регистрационному номеру — как в окне на kse.kg/ru/AuctionResult:
+ *  — ГКВ (GD05…ГГММДД): дата погашения из номера, дата размещения — за 364 дня до неё;
+ *  — ГКО (GBA{срок}ГГММДД — купон раз в полгода) и ГКЮ (GBQ{срок}ГГММДД — раз в квартал): график выплат
+ *    на одну облигацию номиналом 100 сом — купоны от погашения назад с шагом периода и основная сумма в день погашения.
+ *    Сумма купона = годовая ставка / число выплат в год; ставка неизвестна — «—».
+ */
+function issueInfo(code: string, couponRate: number | null): IssueInfo | null {
+  const bill = code.match(/^GD\d{3}(\d{2})(\d{2})(\d{2})$/i);
+  if (bill) {
+    const maturity = new Date(Date.UTC(2000 + Number(bill[1]), Number(bill[2]) - 1, Number(bill[3])));
+    const placement = new Date(maturity);
+    placement.setUTCDate(placement.getUTCDate() - 364);
+    return { kind: "bill", code, placement: longDate(placement), maturity: longDate(maturity) };
+  }
+  const bond = code.match(/^GB([AQ])(\d{2})(\d{2})(\d{2})(\d{2})$/i);
+  if (!bond) return null;
+  const quarterly = bond[1].toUpperCase() === "Q";
+  const stepMonths = quarterly ? 3 : 6;
+  const years = Number(bond[2]);
+  const maturity = new Date(Date.UTC(2000 + Number(bond[3]), Number(bond[4]) - 1, Number(bond[5])));
+  const payments = (years * 12) / stepMonths;
+  const coupon = couponRate ? fmt(Math.round((couponRate / (12 / stepMonths)) * 1000) / 1000) : "—";
+  const rows: { date: string; sum: string; type: string }[] = [];
+  for (let k = payments - 1; k >= 0; k--) {
+    const date = new Date(maturity);
+    date.setUTCMonth(date.getUTCMonth() - k * stepMonths);
+    rows.push({ date: longDate(date), sum: coupon, type: "купон" });
+  }
+  rows.push({ date: longDate(maturity), sum: "100", type: "основная сумма" });
+  return { kind: "bond", code, label: quarterly ? "ГКЮ" : "ГКО", rows };
+}
+
+function IssueDialog({ info, onClose }: { info: IssueInfo; onClose: () => void }) {
+  // Закрытие по Esc, как у обычного окна.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  return (
+    <div className={css.dialogBackdrop} role="presentation" onClick={onClose}>
+      <div className={css.dialog} role="dialog" aria-modal="true" aria-label={`Выпуск ${info.code}`} onClick={(event) => event.stopPropagation()}>
+        {info.kind === "bill" ? (
+          <table>
+            <thead>
+              <tr>
+                <th>{info.code}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Дата размещения — {info.placement}</td>
+              </tr>
+              <tr>
+                <td>Дата погашения — {info.maturity}</td>
+              </tr>
+            </tbody>
+          </table>
+        ) : (
+          <table>
+            <thead>
+              <tr>
+                <th>
+                  Дата выплат {info.label}
+                  <br />
+                  <b>{info.code}</b>
+                </th>
+                <th className={css.num}>Сумма в сомах за 1 облигацию</th>
+                <th>Примечание</th>
+              </tr>
+            </thead>
+            <tbody>
+              {info.rows.map((row, i) => (
+                <tr key={`${row.date}-${i}`}>
+                  <td>{row.date}</td>
+                  <td className={css.num}>{row.sum}</td>
+                  <td>{row.type}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        <button type="button" className={css.dialogClose} onClick={onClose} autoFocus>
+          Закрыть
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function AuctionResultsView({ data, title, note }: { data: AuctionResults; title?: string; note?: string }) {
+  const [opened, setOpened] = useState<IssueInfo | null>(null);
+  // Ставка купона выпуска — из любой строки с этим номером, где она известна.
+  const couponOf = (code: string) => data.rows.find((row) => row.code === code && row.coupon)?.coupon ?? null;
+  const [pickedType, setType] = useState<(typeof auctionTypes)[number]["id"]>("gkv");
+  const [pickedYear, setYear] = useState("");
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLowerCase();
+  // Поиск по номеру ГЦБ идёт по всем типам и годам: найденные строки сами выбирают тип и год,
+  // чтобы не перебирать вкладки вручную.
+  const found = useMemo(() => (needle ? data.rows.filter((row) => row.code.toLowerCase().includes(needle)) : data.rows), [data.rows, needle]);
+  const typeOf = (code: string) => auctionTypes.find((item) => item.match(code))?.id;
+  // Тип: выбранный, а если в нём ничего не найдено — тип первой (самой свежей) найденной строки.
+  const type = needle && !found.some((row) => typeOf(row.code) === pickedType) && found.length ? (typeOf(found[0].code) ?? pickedType) : pickedType;
   const typeRows = useMemo(() => {
     const current = auctionTypes.find((item) => item.id === type) ?? auctionTypes[0];
-    return data.rows.filter((row) => current.match(row.code));
-  }, [data.rows, type]);
-  const years = useMemo(() => [...new Set(typeRows.map((row) => row.date.slice(0, 4)))], [typeRows]);
-  const [pickedYear, setYear] = useState("");
-  // Год из списка выбранного типа; при смене типа без такого года — самый свежий.
+    return found.filter((row) => current.match(row.code));
+  }, [found, type]);
+  // Годы — только те, где есть строки (при поиске — где найден номер), от новых к старым.
+  const years = useMemo(() => [...new Set(typeRows.map((row) => row.date.slice(0, 4)))].sort((a, b) => b.localeCompare(a)), [typeRows]);
+  // Год: выбранный, если в нём есть строки; иначе самый свежий из найденных.
   const year = years.includes(pickedYear) ? pickedYear : (years[0] ?? "");
-  const [query, setQuery] = useState("");
-  const rows = typeRows.filter((row) => row.date.startsWith(year) && row.code.toLowerCase().includes(query.trim().toLowerCase()));
+  const rows = typeRows.filter((row) => row.date.startsWith(year));
   return (
     <section className={css.section}>
+      {title ? <h2>{title}</h2> : null}
+      {note ? <p className={css.empty}>{note}</p> : null}
       <p className={css.segmentsLabel}>Тип аукциона:</p>
       <div className={css.segments} role="tablist" aria-label="Тип аукциона">
         {auctionTypes.map((item) => (
@@ -345,7 +459,13 @@ export function AuctionResultsView({ data }: { data: AuctionResults }) {
               <tr key={`${row.date}-${row.code}-${i}`}>
                 <td>{fmtDate(row.date)}</td>
                 <td>
-                  <b>{row.code}</b>
+                  {issueInfo(row.code, null) ? (
+                    <button type="button" className={css.codeLink} onClick={() => setOpened(issueInfo(row.code, couponOf(row.code)))}>
+                      {row.code}
+                    </button>
+                  ) : (
+                    <b>{row.code}</b>
+                  )}
                 </td>
                 <td className={css.num}>{fmt(row.offer)}</td>
                 <td className={css.num}>{fmt(row.demand)}</td>
@@ -360,6 +480,7 @@ export function AuctionResultsView({ data }: { data: AuctionResults }) {
         </table>
       </div>
       {!rows.length ? <p className={css.empty}>Аукционов не найдено.</p> : null}
+      {opened ? <IssueDialog info={opened} onClose={() => setOpened(null)} /> : null}
     </section>
   );
 }
