@@ -6,7 +6,7 @@ import { instrumentHref } from "@/lib/market-data";
 import { useTr } from "@/lib/use-tr";
 import ui from "@/app/ui.module.css";
 
-type TapeItem = { ticker: string; price: string; volume: string; href: string };
+type TapeItem = { ticker: string; price: string; href: string };
 
 function TapeRow({ items }: { items: TapeItem[] }) {
   // Лента повторяется трижды, чтобы бесшовно прокручиваться на широких экранах.
@@ -25,21 +25,19 @@ function TapeRow({ items }: { items: TapeItem[] }) {
         >
           <span>{item.ticker}</span>
           <b>{item.price}</b>
-          {item.volume ? <small>{item.volume}</small> : null}
         </Link>
       ))}
     </>
   );
 }
 
-/** Бегущая строка котировок — живые данные kse.kg (цена последней сделки или лучшей заявки). */
+/** Бегущая строка котировок — из нашей базы: лучшие заявки торговой системы (Oracle), не с kse.kg. */
 export function TickerTape() {
   const tr = useTr();
   const market = useMarketData();
-  const items = market.instruments.slice(0, 16).map((item) => ({
+  const items = market.tape.slice(0, 16).map((item) => ({
     ticker: item.ticker,
     price: item.price.toLocaleString("ru-KG", { maximumFractionDigits: 2 }),
-    volume: item.volume ? item.volume.toLocaleString("ru-KG", { maximumFractionDigits: 0 }) : "",
     href: instrumentHref(market, item.ticker),
   }));
   if (!items.length) return null;

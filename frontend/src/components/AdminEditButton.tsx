@@ -11,9 +11,7 @@ export function adminEditHref(pathname: string): string {
   if (pathname === "/about/management") return "/admin/management";
   if (pathname === "/news" || pathname.startsWith("/news/")) return "/admin/news";
   if (pathname === "/contacts") return "/admin/settings";
-  if (pathname === "/listing") return "/admin/issuers?tab=listing";
-  if (pathname === "/disclosure") return "/admin/issuers";
-  if (pathname.startsWith("/disclosure/")) return `/admin/issuers?edit=${encodeURIComponent(pathname.slice("/disclosure/".length))}`;
+  if (pathname === "/disclosure" || pathname.startsWith("/disclosure/")) return "/admin/disclosure";
   return `/admin/menu?edit=${encodeURIComponent(pathname)}`;
 }
 

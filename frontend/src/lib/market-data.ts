@@ -1,5 +1,5 @@
 import { sessionHours, type Instrument, type InstrumentType } from "@/data/catalog";
-import { loadIndexChart, loadSnapshot, type IndexChart, type IndexData, type Quotes, type TablesPage, type TradeResults } from "@/lib/kse-live";
+import { loadIndexChart, loadOracleQuotes, loadSnapshot, type IndexChart, type IndexData, type Quotes, type TablesPage, type TradeResults } from "@/lib/kse-live";
 
 /**
  * Данные рынка для главной, бегущей строки и подвала. Собираются на сервере из снимков kse.kg и нашей базы.
@@ -9,6 +9,8 @@ import { loadIndexChart, loadSnapshot, type IndexChart, type IndexData, type Quo
 
 export type TradeRow = { ticker: string; name: string; price: number; volume: number; deals: number };
 export type Auction = { date: string; type: string; volume: string; status: string };
+/** Бумага бегущей строки: цена — лучшая заявка из торговой системы (продажа, иначе покупка). */
+export type TapeQuote = { ticker: string; price: number };
 
 export type MarketData = {
   /** true — настоящие данные kse.kg, false — данных пока нет (всё пустое). */
@@ -30,6 +32,8 @@ export type MarketData = {
   weekTotal: { volume: number; deals: number; papers: number };
   /** История индекса KSE из нашей базы (торговая система) — для графика на главной; нет — график по indexHistory. */
   indexChart: IndexChart | null;
+  /** Бегущая строка — котировки из нашей базы (торговая система Oracle), не с kse.kg. Нет снимка — пусто. */
+  tape: TapeQuote[];
 };
 
 /** Данных нет — пустые значения (никаких условных цифр). */
@@ -47,6 +51,7 @@ export const emptyMarket: MarketData = {
   weekLeaders: [],
   weekTotal: { volume: 0, deals: 0, papers: 0 },
   indexChart: null,
+  tape: [],
 };
 
 /** Вид бумаги по названию из котировок kse.kg. */
@@ -82,14 +87,18 @@ function toTradeRows(trades: TradeResults["periods"][number]["trades"]): TradeRo
 }
 
 export async function loadMarketData(): Promise<MarketData> {
-  const [trades, index, quotes, schedule, indexChart] = await Promise.all([
+  const [trades, index, quotes, schedule, indexChart, oracleQuotes] = await Promise.all([
     loadSnapshot<TradeResults>("trade-results"),
     loadSnapshot<IndexData>("index"),
     loadSnapshot<Quotes>("quotes"),
     loadSnapshot<TablesPage>("auction-schedule"),
     loadIndexChart(),
+    loadOracleQuotes(),
   ]);
-  if (!trades || !index || !quotes) return { ...emptyMarket, indexChart };
+  const tape: TapeQuote[] = (oracleQuotes?.data.rows ?? [])
+    .map((row) => ({ ticker: row.symbol, price: row.sellPrice ?? row.buyPrice ?? 0 }))
+    .filter((row) => row.ticker && row.price > 0);
+  if (!trades || !index || !quotes) return { ...emptyMarket, indexChart, tape };
 
   const last = trades.data.periods.find((period) => period.id === "last") ?? trades.data.periods[0];
   const week = trades.data.periods.find((period) => period.id === "week");
@@ -161,6 +170,7 @@ export async function loadMarketData(): Promise<MarketData> {
       papers: new Set((week?.trades ?? []).map((row) => row.symbol)).size,
     },
     indexChart,
+    tape,
   };
 }
 

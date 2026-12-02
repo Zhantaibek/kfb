@@ -15,6 +15,8 @@ const standaloneBuild: NextConfig = {
 };
 
 const nextConfig: NextConfig = {
+  // Без чёрной кнопки «N» инструментов разработчика в углу страницы (видна только в next dev).
+  devIndicators: false,
   agentRules: false,
   images: {
     // 90 — для фото слайдов главной (крупные снимки на весь экран), 75 — для остальных картинок.
@@ -24,6 +26,9 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     proxyClientMaxBodySize: "100mb",
+    // Кэш Turbopack на диске в next dev на этой машине зацикливал пересборку: «Compiled» после каждой загрузки,
+    // открытые вкладки перезагружались по кругу. Без него dev-сервер стартует чуть дольше, но стабилен.
+    turbopackFileSystemCacheForDev: false,
   },
   turbopack: {
     root: path.resolve(process.cwd(), ".."),

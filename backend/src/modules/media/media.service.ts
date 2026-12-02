@@ -8,7 +8,22 @@ import { decodeUploadName } from "../../utils/upload-name";
 
 const allowed = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 const imageMaxBytes = 4 * 1024 * 1024;
-export const uploadMaxBytes = 20 * 1024 * 1024;
+const documentMaxBytes = 20 * 1024 * 1024;
+/** Видео в тексте новости (MP4, WebM). Предел ниже 100 МБ — столько пропускает прокси сайта (next.config). */
+export const videoMaxBytes = 90 * 1024 * 1024;
+/** Общий предел приёма файла (multer); для фото и документов ниже — проверяется отдельно. */
+export const uploadMaxBytes = videoMaxBytes;
+
+/**
+ * Видео: тип по расширению, сверка с сигнатурой. MP4 — блок «ftyp» с 4-го байта, WebM — заголовок EBML.
+ * Другие форматы (MOV, AVI) браузеры показывают ненадёжно, поэтому не принимаем.
+ */
+function videoExt(file: { buffer: Buffer; originalname: string }) {
+  const ext = path.extname(file.originalname).slice(1).toLowerCase();
+  if ((ext === "mp4" || ext === "m4v") && file.buffer.subarray(4, 8).toString("latin1") === "ftyp") return "mp4";
+  if (ext === "webm" && file.buffer.subarray(0, 4).equals(Buffer.from("1a45dfa3", "hex"))) return "webm";
+  return null;
+}
 
 // Отчёты эмитентов. Тип берём по расширению (Windows-браузеры часто шлют octet-stream)
 // и сверяем с сигнатурой файла, чтобы под .pdf не прислали что-то другое.
@@ -48,9 +63,13 @@ export async function saveUpload(
     if (file.buffer.length > imageMaxBytes) throw new AppError("Картинка больше 4 МБ", 400);
     if (!looksLikeImage(file.buffer, file.mimetype)) throw new AppError("Файл не похож на изображение указанного формата", 400);
     ext = file.mimetype.split("/")[1] === "jpeg" ? "jpg" : file.mimetype.split("/")[1];
+  } else if (videoExt(file)) {
+    if (file.buffer.length > videoMaxBytes) throw new AppError("Видео больше 90 МБ", 400);
+    ext = videoExt(file) as string;
   } else {
     const doc = documentExt(file);
-    if (!doc) throw new AppError("Можно загрузить JPG, PNG, WEBP, GIF или документ PDF, DOC, DOCX, XLS, XLSX, ZIP", 400);
+    if (!doc) throw new AppError("Можно загрузить JPG, PNG, WEBP, GIF, видео MP4 или WebM, документ PDF, DOC, DOCX, XLS, XLSX, ZIP", 400);
+    if (file.buffer.length > documentMaxBytes) throw new AppError("Документ больше 20 МБ", 400);
     ext = doc;
   }
 
