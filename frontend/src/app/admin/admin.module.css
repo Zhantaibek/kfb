@@ -1750,3 +1750,74 @@ button.visitStat[data-on] {
     grid-template-columns: auto minmax(0, 1fr);
   }
 }
+
+/* Поле с ошибкой в форме: красная рамка, красное название и текст ошибки прямо под полем. */
+.form [data-field-error] > span {
+  color: var(--down);
+}
+.form [data-field-error] > input,
+.form [data-field-error] > select,
+.form [data-field-error] > label > select {
+  border-color: var(--down) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--down) 16%, transparent);
+}
+.form [data-field-error] [data-invalid="true"] {
+  border-color: var(--down) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--down) 16%, transparent);
+}
+.fieldError {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0 0;
+  color: var(--down);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.fieldError::before {
+  content: "!";
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--down);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* Список ошибок у кнопки «Сохранить»: что не так и переход к полю по клику. */
+.errorSummary {
+  display: grid;
+  gap: 6px;
+  margin: 16px 0 0;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--down) 40%, transparent);
+  border-left: 4px solid var(--down);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--down) 7%, var(--admin-surface, #fff));
+  color: var(--down);
+  font-size: 14px;
+}
+.errorSummary b {
+  color: var(--down);
+}
+.errorSummary ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--admin-ink, inherit);
+}
+.errorSummary button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--down);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}

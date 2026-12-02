@@ -35,8 +35,10 @@ const options: sanitizeHtml.IOptions = {
     "sup",
     "sub",
     "blockquote",
-    // Видео в тексте новости — только плеер YouTube или Vimeo (см. allowedIframeHostnames).
+    // Видео в тексте новости — плеер YouTube или Vimeo (см. allowedIframeHostnames)
+    // или свой видеофайл, загруженный на сайт (только /uploads/*.mp4|webm, см. transformTags.video).
     "iframe",
+    "video",
   ],
   allowedAttributes: {
     "*": ["style", "class"],
@@ -47,6 +49,7 @@ const options: sanitizeHtml.IOptions = {
     figure: ["data-align", "data-width", "data-ox", "data-oy", "class", "style"],
     figcaption: ["class"],
     iframe: ["src", "title", "allow", "allowfullscreen", "loading", "referrerpolicy"],
+    video: ["src", "controls", "preload", "playsinline", "title"],
     div: ["class", "data-video"],
     span: ["style"],
     p: ["style"],
@@ -76,6 +79,8 @@ const options: sanitizeHtml.IOptions = {
   },
   allowedIframeHostnames: ["www.youtube-nocookie.com", "www.youtube.com", "player.vimeo.com"],
   allowIframeRelativeUrls: false,
+  // Видео без разрешённого адреса (не наш файл) убираем целиком.
+  exclusiveFilter: (frame) => frame.tag === "video" && !frame.attribs.src,
   transformTags: {
     // Внешние ссылки открываются в новой вкладке без доступа к нашей странице (window.opener).
     a: (_tagName, attribs) => {
@@ -96,6 +101,14 @@ const options: sanitizeHtml.IOptions = {
         referrerpolicy: "strict-origin-when-cross-origin",
       },
     }),
+    // Свой видеофайл: только файл, загруженный на наш сайт; атрибуты задаём сами (без автозапуска и скриптов).
+    video: (_tagName, attribs) => {
+      const src = attribs.src ?? "";
+      const safe: Record<string, string> = /^\/uploads\/[\w-]+\.(?:mp4|webm)$/i.test(src)
+        ? { src, controls: "", preload: "metadata", playsinline: "", title: attribs.title || "Видео" }
+        : { src: "" };
+      return { tagName: "video", attribs: safe };
+    },
     figure: (_tagName, attribs) => {
       const align = attribs["data-align"] ?? "inline";
       const width = align === "full" ? "100" : (attribs["data-width"] ?? "100");

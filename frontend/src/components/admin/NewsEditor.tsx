@@ -18,7 +18,7 @@ import styles from "./news-editor.module.css";
 /**
  * Редактор текста новости (Tiptap/ProseMirror) в прежнем оформлении панели CMS:
  * H2–P, B/I/U, размер, цвет и фон текста, шрифт; строка фото — вставка, расположение, размер и сдвиг.
- * Дополнительно: списки, цитата, выравнивание, ссылки, таблицы, видео YouTube/Vimeo, отмена и повтор.
+ * Дополнительно: списки, цитата, выравнивание, ссылки, таблицы, видео (YouTube/Vimeo или свой файл MP4/WebM), отмена и повтор.
  * Хранит HTML; сервер его дополнительно очищает (sanitize-html).
  */
 
@@ -179,6 +179,40 @@ const Video = Node.create({
   },
 });
 
+/** Адрес своего видеофайла на сайте — так же проверяет сервер (sanitize-html.ts): только /uploads/*.mp4|webm. */
+const UPLOADED_VIDEO = /^\/uploads\/[\w-]+\.(?:mp4|webm)$/i;
+const VIDEO_MAX_BYTES = 90 * 1024 * 1024;
+
+/** Свой видеофайл, загруженный на сайт (MP4, WebM): обычный плеер браузера с кнопками. */
+const VideoFile = Node.create({
+  name: "videoFile",
+  group: "block",
+  atom: true,
+  draggable: true,
+  selectable: true,
+  addAttributes() {
+    return { src: { default: "" } };
+  },
+  parseHTML() {
+    const read = (element: HTMLElement) => {
+      const video = element.tagName === "VIDEO" ? element : element.querySelector("video");
+      const src = video?.getAttribute("src") ?? "";
+      return UPLOADED_VIDEO.test(src) ? { src } : false;
+    };
+    return [
+      { tag: "div.rte-video-file", getAttrs: (element) => read(element as HTMLElement) },
+      { tag: "video[src]", getAttrs: (element) => read(element as HTMLElement) },
+    ];
+  },
+  renderHTML({ node, HTMLAttributes }) {
+    return [
+      "div",
+      mergeAttributes(HTMLAttributes, { class: "rte-video rte-video-file" }),
+      ["video", { src: node.attrs.src as string, controls: "", preload: "metadata", playsinline: "" }],
+    ];
+  },
+});
+
 type Props = {
   label: string;
   hint?: string;
@@ -287,6 +321,7 @@ export function NewsEditor({ label, hint, value, onChange, onUpload, media, erro
       Placeholder.configure({ placeholder: "Начните писать текст новости. Текст из Word и Google Docs можно вставлять как есть." }),
       Figure,
       Video,
+      VideoFile,
     ],
     content: plainTextToHtml(value),
     editorProps: {
@@ -689,7 +724,7 @@ export function NewsEditor({ label, hint, value, onChange, onUpload, media, erro
       ) : null}
 
       {panel === "link" ? <LinkPanel editor={editor} onClose={() => setPanel(null)} /> : null}
-      {panel === "video" ? <VideoPanel editor={editor} onClose={() => setPanel(null)} /> : null}
+      {panel === "video" ? <VideoPanel editor={editor} onUpload={onUpload} onClose={() => setPanel(null)} /> : null}
 
       <div className={rt.editorFrame} data-invalid={error ? "true" : undefined} onPointerDown={startFigureDrag}>
         <EditorContent
@@ -765,19 +800,44 @@ function LinkPanel({ editor, onClose }: { editor: Editor; onClose: () => void })
   );
 }
 
-/** Видео: ссылка на YouTube или Vimeo → встроенный плеер. Загрузка видеофайлов на сервер не поддерживается. */
-function VideoPanel({ editor, onClose }: { editor: Editor; onClose: () => void }) {
+/** Видео: ссылка на YouTube или Vimeo → встроенный плеер, или свой файл MP4/WebM до 90 МБ → плеер браузера. */
+function VideoPanel({ editor, onUpload, onClose }: { editor: Editor; onUpload?: (file: File) => Promise<string>; onClose: () => void }) {
   const [url, setUrl] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
   const embed = videoEmbedUrl(url);
 
   function apply() {
     if (!embed) {
-      setError("Поддерживаются ссылки на YouTube (youtube.com, youtu.be) и Vimeo. Загрузить видеофайл на сайт нельзя — сначала опубликуйте его на одном из этих сервисов.");
+      setError("Поддерживаются ссылки на YouTube (youtube.com, youtu.be) и Vimeo. Видео с компьютера загрузите кнопкой «Загрузить видеофайл».");
       return;
     }
     editor.chain().focus().insertContent({ type: "video", attrs: { src: embed } }).run();
     onClose();
+  }
+
+  async function uploadVideo(file: File) {
+    if (!onUpload) return;
+    setError(null);
+    if (!/\.(mp4|m4v|webm)$/i.test(file.name)) {
+      setError("Видео должно быть в формате MP4 или WebM. Другие форматы (MOV, AVI) сначала сохраните как MP4.");
+      return;
+    }
+    if (file.size > VIDEO_MAX_BYTES) {
+      setError("Видео больше 90 МБ. Сожмите его или опубликуйте на YouTube и вставьте ссылку.");
+      return;
+    }
+    setUploading(true);
+    try {
+      const src = await onUpload(file);
+      editor.chain().focus().insertContent({ type: "videoFile", attrs: { src } }).run();
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Не удалось загрузить видео.");
+    } finally {
+      setUploading(false);
+    }
   }
 
   return (
@@ -796,9 +856,28 @@ function VideoPanel({ editor, onClose }: { editor: Editor; onClose: () => void }
         />
       </label>
       {embed ? <p className={styles.panelNote}>Видео будет показано встроенным плеером.</p> : null}
+      {onUpload ? (
+        <div className={styles.panelActions}>
+          <button type="button" disabled={uploading} onClick={() => fileRef.current?.click()}>
+            {uploading ? "Загружается…" : "Загрузить видеофайл с компьютера"}
+          </button>
+          <span className={styles.panelNote}>MP4 или WebM, до 90 МБ</span>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="video/mp4,video/webm,.mp4,.m4v,.webm"
+            hidden
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) void uploadVideo(file);
+              event.target.value = "";
+            }}
+          />
+        </div>
+      ) : null}
       {error ? <p className={styles.panelError} role="alert">{error}</p> : null}
       <div className={styles.panelActions}>
-        <button type="button" className={styles.primary} onClick={apply}>Вставить</button>
+        <button type="button" className={styles.primary} onClick={apply} disabled={uploading}>Вставить по ссылке</button>
         <button type="button" onClick={onClose}>Отмена</button>
       </div>
     </Panel>

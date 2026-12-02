@@ -32,7 +32,29 @@ const newsFields = ["title", "body"];
 const DOC_EXT = ["pdf", "doc", "docx", "xls", "xlsx", "zip"];
 const DOC_MAX_BYTES = 20 * 1024 * 1024;
 
-type FieldErrors = Partial<Record<"title" | "body" | "issuer", string>>;
+type FieldKey = "title" | "date" | "issuer" | "body";
+type FieldErrors = Partial<Record<FieldKey, string>>;
+
+/** Названия полей для списка ошибок у кнопки «Сохранить» (по порядку на форме). */
+const fieldLabels: Record<FieldKey, string> = { issuer: "Компания", title: "Заголовок", date: "Дата", body: "Текст новости" };
+const fieldOrder: FieldKey[] = ["issuer", "title", "date", "body"];
+
+/** «02.12.2026» — настоящая дата (не 31.02 и не 2.12.26). */
+function isValidDate(value: string) {
+  const match = value.trim().match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+  if (!match) return false;
+  const [day, month, year] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const date = new Date(year, month - 1, day);
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+}
+
+/** Прокрутить к полю с ошибкой и поставить в него курсор. */
+function focusField(key: FieldKey) {
+  const box = document.querySelector<HTMLElement>(`[data-field="${key}"]`);
+  if (!box) return;
+  box.scrollIntoView({ behavior: "smooth", block: "center" });
+  box.querySelector<HTMLElement>('input, select, [contenteditable="true"]')?.focus({ preventScroll: true });
+}
 
 function today() {
   const date = new Date();
@@ -65,7 +87,7 @@ function IssuerSelect({
         ))}
       </select>
       {current ? <p className={css.picked}>Дальше напишите новость для «{current.name}».</p> : null}
-      {error ? <p className={css.error}>{error}</p> : null}
+      {error ? <p className={css.fieldError}>{error}</p> : null}
     </label>
   );
 }
@@ -176,6 +198,8 @@ export function NewsManager() {
   const [lang, setLang] = useContentLang(editing?.id);
   const [notice, setNotice] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  // На какой вкладке языка ошибка (заголовок и текст бывают на RU, KY, EN) — под полем она видна только на ней.
+  const [errorLang, setErrorLang] = useState<typeof lang>("ru");
   const saving = useRef(false);
 
   const rows = useMemo(() => store?.news ?? [], [store]);
@@ -201,6 +225,7 @@ export function NewsManager() {
     if (!editing) return;
     setEditing(writeLocaleField(editing, lang, field, value));
     if (field === "title" || field === "body") setFieldErrors((current) => ({ ...current, [field]: undefined }));
+    if (field === "title" || field === "body") setError(null);
   }
 
   function setKind(kind: NewsKind) {
@@ -227,26 +252,38 @@ export function NewsManager() {
     });
   }
 
+  /** Ошибки найдены: показать их у полей, на нужной вкладке языка, и прокрутить к первой. */
+  function showErrors(errors: FieldErrors, onLang: typeof lang) {
+    setFieldErrors(errors);
+    setErrorLang(onLang);
+    setLang(onLang);
+    setError("Новость не сохранена — исправьте поля, отмеченные красным.");
+    const first = fieldOrder.find((key) => errors[key]);
+    if (first) window.setTimeout(() => focusField(first), 60);
+  }
+
   /** Проверка перед отправкой: черновику нужен только заголовок, публикации — текст и переводы. */
   function validate(item: Partial<CmsNews>): boolean {
     const errors: FieldErrors = {};
-    if (!item.title?.trim()) errors.title = "Укажите заголовок (вкладка RU).";
     if (item.kind === "company" && !item.issuerSlug) errors.issuer = "Выберите компанию, на чьей странице показывать новость.";
+    if (!item.title?.trim()) errors.title = "Укажите заголовок на русском (вкладка RU).";
+    if (item.date?.trim() && !isValidDate(item.date)) errors.date = "Дата в формате ДД.ММ.ГГГГ, например 02.12.2026.";
     if (item.status === "published" && !isLocaleValueFilled(item.body, "body")) errors.body = "Добавьте текст новости (вкладка RU) или сохраните её как черновик.";
-    setFieldErrors(errors);
-    if (errors.title || errors.body) setLang("ru");
     if (Object.keys(errors).length) {
-      setError("Проверьте отмеченные поля.");
+      showErrors(errors, "ru");
       return false;
     }
     if (item.status === "published") {
-      const gap = incompleteTranslation(item, newsFields);
-      if (gap) {
-        setError(`${gap.message} Или сохраните новость как черновик — переводы можно добавить позже.`);
-        setLang(gap.lang);
-        return false;
+      // Перевод проверяем по полю — чтобы показать, где именно пусто: «Заголовок» на вкладке KY и т. п.
+      for (const field of newsFields as FieldKey[]) {
+        const gap = incompleteTranslation(item, [field]);
+        if (gap) {
+          showErrors({ [field]: `${gap.message} Или сохраните новость как черновик — переводы можно добавить позже.` }, gap.lang);
+          return false;
+        }
       }
     }
+    setFieldErrors({});
     return true;
   }
 
@@ -326,7 +363,7 @@ export function NewsManager() {
           + Новость компании
         </button>
       </div>
-      {error ? (
+      {error && !editing ? (
         <p className={css.error} role="alert">
           {error}
         </p>
@@ -361,6 +398,7 @@ export function NewsManager() {
               </div>
             </div>
             {editing.kind === "company" ? (
+              <div className={css.wide} data-field="issuer" data-field-error={fieldErrors.issuer ? "true" : undefined}>
               <IssuerSelect
                 value={editing.issuerSlug ?? ""}
                 issuers={store?.issuers ?? []}
@@ -370,6 +408,7 @@ export function NewsManager() {
                   setFieldErrors((current) => ({ ...current, issuer: undefined }));
                 }}
               />
+              </div>
             ) : (
               <label className={`${css.check} ${css.wide}`}>
                 <input
@@ -381,19 +420,36 @@ export function NewsManager() {
               </label>
             )}
             <LocaleTabs lang={lang} onChange={setLang} i18n={editing.i18n} fields={newsFields} item={editing} />
-            <label className={`${css.field} ${css.wide}`}>
+            <label
+              className={`${css.field} ${css.wide}`}
+              data-field="title"
+              data-field-error={fieldErrors.title && lang === errorLang ? "true" : undefined}
+            >
               <span>Заголовок</span>
               <input
                 value={readLocaleField(editing, lang, "title")}
                 onChange={(event) => setField("title", event.target.value)}
-                aria-invalid={fieldErrors.title && lang === "ru" ? true : undefined}
+                aria-invalid={fieldErrors.title && lang === errorLang ? true : undefined}
                 maxLength={300}
               />
-              {fieldErrors.title && lang === "ru" ? <p className={css.error}>{fieldErrors.title}</p> : null}
+              {fieldErrors.title && lang === errorLang ? <p className={css.fieldError}>{fieldErrors.title}</p> : null}
             </label>
-            <label className={css.field}>
+            <label className={css.field} data-field="date" data-field-error={fieldErrors.date ? "true" : undefined}>
               <span>Дата</span>
-              <input value={editing.date ?? ""} onChange={(event) => setEditing({ ...editing, date: event.target.value })} placeholder="ДД.ММ.ГГГГ" />
+              <input
+                value={editing.date ?? ""}
+                onChange={(event) => {
+                  setEditing({ ...editing, date: event.target.value });
+                  setFieldErrors((current) => ({ ...current, date: undefined }));
+                }}
+                onBlur={(event) => {
+                  const value = event.target.value.trim();
+                  if (value && !isValidDate(value)) setFieldErrors((current) => ({ ...current, date: "Дата в формате ДД.ММ.ГГГГ, например 02.12.2026." }));
+                }}
+                placeholder="ДД.ММ.ГГГГ"
+                aria-invalid={fieldErrors.date ? true : undefined}
+              />
+              {fieldErrors.date ? <p className={css.fieldError}>{fieldErrors.date}</p> : null}
             </label>
             <label className={css.field}>
               <span>Рубрика</span>
@@ -413,7 +469,7 @@ export function NewsManager() {
               <span>Короткий текст (для списка новостей)</span>
               <input value={readLocaleField(editing, lang, "excerpt")} onChange={(event) => setField("excerpt", event.target.value)} maxLength={2000} />
             </label>
-            <div className={css.wide}>
+            <div className={css.wide} data-field="body" data-field-error={fieldErrors.body && lang === errorLang ? "true" : undefined}>
               <NewsEditor
                 label="Текст новости"
                 hint="Оформляйте как в Word: заголовки, списки, ссылки, таблицы, изображения и видео. Текст из Word и Google Docs можно вставлять как есть."
@@ -421,7 +477,7 @@ export function NewsManager() {
                 onChange={(body) => setField("body", body)}
                 media={store?.media}
                 onUpload={async (file) => (await upload(file)).url}
-                error={lang === "ru" ? fieldErrors.body : null}
+                error={lang === errorLang ? fieldErrors.body : null}
               />
             </div>
             <AttachmentsField
@@ -464,6 +520,34 @@ export function NewsManager() {
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element -- превью обложки из медиатеки в админке */}
           {editing.photo ? <img className={css.thumb} src={editing.photo} alt="" /> : null}
+          {fieldOrder.some((key) => fieldErrors[key]) ? (
+            <div className={css.errorSummary} role="alert">
+              <b>Новость не сохранена. Исправьте:</b>
+              <ul>
+                {fieldOrder
+                  .filter((key) => fieldErrors[key])
+                  .map((key) => (
+                    <li key={key}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (key === "title" || key === "body") setLang(errorLang);
+                          window.setTimeout(() => focusField(key), 30);
+                        }}
+                      >
+                        {fieldLabels[key]}
+                        {(key === "title" || key === "body") && errorLang !== "ru" ? ` (${errorLang.toUpperCase()})` : ""}
+                      </button>{" "}
+                      — {fieldErrors[key]}
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          ) : error ? (
+            <p className={css.errorSummary} role="alert">
+              {error}
+            </p>
+          ) : null}
           <div className={css.rowActions}>
             <button className={css.primary} disabled={busy} type="submit">
               {busy ? "Сохранение…" : publishing ? "Сохранить и опубликовать" : "Сохранить черновик"}

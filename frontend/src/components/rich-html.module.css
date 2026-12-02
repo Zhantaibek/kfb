@@ -225,3 +225,11 @@
 .prose :global(li > p) {
   margin: 0;
 }
+
+/* Свой видеофайл (MP4/WebM), загруженный на сайт, — плеер браузера в той же рамке 16:9, что и YouTube. */
+.prose :global(.rte-video video) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #000;
+}

@@ -7,7 +7,7 @@ export const mediaRoutes = Router();
 
 mediaRoutes.post(
   "/upload",
-  // Сначала проверяем вход, и только потом принимаем файл в память (до 20 МБ) — иначе загрузить мог бы кто угодно.
+  // Сначала проверяем вход, и только потом принимаем файл в память (до 90 МБ — видео) — иначе загрузить мог бы кто угодно.
   (req, res, next) => {
     requireSession(req).then(
       () => next(),
@@ -17,7 +17,7 @@ mediaRoutes.post(
   (req, res, next) => {
     upload.single("file")(req, res, (err) => {
       if (err) {
-        res.status(400).json({ error: "Файл больше 20 МБ" });
+        res.status(400).json({ error: "Файл слишком большой: видео — до 90 МБ, документы — до 20 МБ" });
         return;
       }
       next();
