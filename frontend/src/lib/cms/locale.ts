@@ -60,15 +60,28 @@ export function hasLocale(
   });
 }
 
-const langNames: Record<LocaleCode, string> = { ky: "кыргызский", en: "английский" };
+export const langNames: Record<LocaleCode, string> = { ky: "кыргызский", en: "английский" };
 
-/** properNames — поля с именами собственными: перевод обязателен, но эвристика языка к ним не применяется. */
+/**
+ * Переводы KY и EN, которые не заполнены, — по полям, где есть русский текст. Перевод необязателен: основной язык —
+ * русский, без перевода на сайте показывается русский текст. Используется для подсказки «Рекомендуем заполнить».
+ */
+export function missingTranslations(item: { i18n?: CmsI18n } | null | undefined, fields: string[]): LocaleCode[] {
+  if (!item) return [];
+  return (["ky", "en"] as const).filter((lang) => !hasLocale(item.i18n, lang, fields, item));
+}
+
+/**
+ * Ошибка языка в заполненном тексте (русский не по-русски, на вкладке KY — русский текст и т. п.) или null.
+ * Незаполненный перевод ошибкой не считается — см. missingTranslations.
+ * properNames — поля с именами собственными: эвристика языка к ним не применяется.
+ */
 export function incompleteTranslation(
   item: { i18n?: CmsI18n } | null | undefined,
   fields: string[],
   properNames: string[] = [],
 ): { lang: ContentLang; message: string } | null {
-  if (!item) return { lang: "ky", message: "Заполните русский, кыргызский и английский текст." };
+  if (!item) return null;
   for (const field of fields) {
     if (!isLocaleValueFilled((item as Record<string, unknown>)[field], field)) continue;
     const skipLangCheck = properNames.includes(field);
@@ -77,12 +90,8 @@ export function incompleteTranslation(
     if (ruErr) return { lang: "ru", message: ruErr };
     for (const lang of ["ky", "en"] as const) {
       const translated = item.i18n?.[lang]?.[field] ?? "";
-      if (!isLocaleValueFilled(translated, field)) {
-        return {
-          lang,
-          message: `Нужны все три языка. Заполните ${langNames[lang]} текст на вкладке ${lang.toUpperCase()}.`,
-        };
-      }
+      // Перевод необязателен: пусто — не ошибка (на сайте будет русский текст).
+      if (!isLocaleValueFilled(translated, field)) continue;
       const langErr = skipLangCheck ? null : languageError(translated, lang, ru);
       if (langErr) return { lang, message: langErr };
     }

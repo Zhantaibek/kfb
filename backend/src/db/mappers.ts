@@ -54,6 +54,7 @@ export function toCmsNews(row: News): CmsNews {
     photo: row.photo,
     issuerSlug: row.issuerSlug ?? "",
     attachments: parseAttachments(row.attachments),
+    tags: row.tags,
     i18n: parseI18n(row.i18n),
     createdAt: iso(row.createdAt),
     updatedAt: iso(row.updatedAt),

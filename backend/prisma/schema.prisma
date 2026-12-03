@@ -31,13 +31,32 @@ model News {
   /// Язык новости: ru | ky | en. Архив старого сайта вёлся отдельными записями на каждом языке;
   /// новости нового сайта — русские с переводами в i18n.
   lang        String   @default("ru")
+  /// Теги (news_tags.slug). Свои новости — выбирает редактор; архив kse.kg — проставляются по ключевым словам тегов.
+  tags        String[] @default([])
   createdAt   DateTime @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime @map("updated_at") @db.Timestamptz(6)
 
   @@index([status, updatedAt(sort: Desc)])
   @@index([issuerSlug])
   @@index([lang, kind, date])
+  @@index([tags], map: "news_tags_gin_idx", type: Gin)
   @@map("news")
+}
+
+/// Тег новостей — фиксированный список, ведётся в админке («Теги новостей»).
+model NewsTag {
+  /// Латиницей, для адреса: /news?tag=obligacii. Не меняется при переименовании.
+  slug      String   @id
+  label     String   @unique
+  /// Слова, по началу которых тег ставится автоматически (архив kse.kg) и подсказывается редактору:
+  /// через запятую или с новой строки, «облигац» находит «облигации», «облигаций».
+  keywords  String   @default("")
+  i18n      Json     @default("{}")
+  order     Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("news_tags")
 }
 
 model ManagementPerson {
@@ -530,6 +549,8 @@ model CatalogEntry {
   status      String    @default("published")
   date        DateTime? @db.Date
   legacyId    Int?      @unique @map("legacy_id")
+  /// Логотип участника торгов: путь к загруженной картинке (/uploads/…), пусто — на сайте знак из букв названия.
+  logo        String    @default("")
 
   @@map("business_catalog")
 }

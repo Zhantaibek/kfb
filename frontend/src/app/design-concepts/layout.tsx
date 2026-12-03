@@ -12,6 +12,8 @@ export const metadata: Metadata = {
 export default function ConceptsLayout({ children }: { children: ReactNode }) {
   return (
     <>
+      {/* Макеты остаются на исходных шрифтах сайта (Manrope и Unbounded), а не на Avenir — см. app/layout.tsx. */}
+      <span data-original-fonts hidden />
       {children}
       <MotionRoot />
     </>

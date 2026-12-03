@@ -156,3 +156,28 @@
     transform: none;
   }
 }
+
+/* Разделы каталога: «Отобранные варианты» и «Остальные варианты» */
+.group {
+  margin-top: 56px;
+}
+.group .grid {
+  margin-top: 24px;
+}
+.group h2 {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto !important;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--kc-accent, #276f77);
+  font-size: clamp(24px, 3vw, 34px);
+}
+.group h2 small {
+  color: var(--kc-accent, #276f77);
+  font-size: 0.6em;
+  font-weight: 700;
+}

@@ -43,6 +43,8 @@ export type CmsNews = {
   photo: string;
   issuerSlug: string;
   attachments?: CmsNewsAttachment[];
+  /** Теги из списка «Теги новостей» (slug). */
+  tags?: string[];
   i18n?: CmsI18n;
   createdAt: string;
   updatedAt: string;

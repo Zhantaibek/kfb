@@ -1,3 +1,4 @@
+import type { NewsTag } from "@/lib/cms/news-tags";
 import type {
   CmsIssuer,
   CmsListingEntry,
@@ -90,4 +91,39 @@ export function findPage(content: PublicContent, slug: string): CmsPage | undefi
 export function findPageByPath(content: PublicContent, path: string): CmsPage | undefined {
   const clean = path.startsWith("/") ? path.replace(/\/$/, "") || "/" : `/${path}`;
   return content.pages.find((item) => item.path === clean || item.path === path);
+}
+
+/** Новость в подборке рекомендаций: своя (url пустой — /news/slug) или архивная (url — на kse.kg). Дата — ДД.ММ.ГГГГ. */
+export type RelatedNewsItem = Pick<CmsNews, "slug" | "date" | "tag" | "kind" | "title" | "excerpt" | "photo" | "i18n"> & { url: string };
+/** Тег в подборке: own — тег самой открытой новости (они идут первыми). */
+export type RelatedTopic = NewsTag & { own: boolean };
+export type RelatedNews = { similar: RelatedNewsItem[]; more: RelatedNewsItem[]; topics: RelatedTopic[] };
+export type RelatedByLang = Record<"ru" | "ky" | "en", RelatedNews>;
+
+/**
+ * «Похожие новости», «Читайте также» и темы для страницы новости — на всех языках сайта (архив kse.kg вёлся
+ * отдельно на каждом). API недоступен — пустые подборки, страница новости откроется и без них.
+ */
+export async function loadRelatedNews(slug: string): Promise<RelatedByLang> {
+  const empty: RelatedNews = { similar: [], more: [], topics: [] };
+  const get = async (lang: string) => {
+    try {
+      const response = await fetch(`${apiUrl}/api/public/news/related/${encodeURIComponent(slug)}?lang=${lang}`, { cache: "no-store" });
+      return response.ok ? ((await response.json()) as RelatedNews) : empty;
+    } catch {
+      return empty;
+    }
+  };
+  const [ru, ky, en] = await Promise.all([get("ru"), get("ky"), get("en")]);
+  return { ru, ky, en };
+}
+
+/** Список тегов новостей для сайта (фильтр на странице «Новости»). API недоступен — пустой список. */
+export async function loadNewsTags(): Promise<NewsTag[]> {
+  try {
+    const response = await fetch(`${apiUrl}/api/public/news/tags`, { cache: "no-store" });
+    return response.ok ? ((await response.json()) as NewsTag[]) : [];
+  } catch {
+    return [];
+  }
 }

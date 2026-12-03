@@ -1,0 +1,797 @@
+/*
+ * Общее спокойное оформление «полных» макетов 77+: исходные шрифты сайта, светлый фон, фирменная бирюза.
+ * Подключается через mergeCss(base, own) — раскладку и характер задаёт модуль варианта.
+ * Классы блоков: HomeBits (шапка, лента, слайды, аукционы, услуги, шаги, подвал), FullBlocks, FullChart, Tabs.
+ */
+.page {
+  --brand: #57b6c0;
+  --accent: #2c7e87;
+  --deep: #1d4f55;
+  --soft: #eaf5f6;
+  --bg: #f5f8f8;
+  --card: #ffffff;
+  --ink: #142a2d;
+  --ink2: #3f5659;
+  --muted: #6e8285;
+  --line: #e0e8e9;
+  --up: #1f8a5c;
+  --down: #c2362b;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.page a {
+  color: inherit;
+  text-decoration: none;
+}
+.page h1,
+.page h2,
+.page h3,
+.page p {
+  margin: 0;
+}
+.page h1,
+.page h2,
+.page h3 {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.page :focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.wrap {
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto;
+}
+.muted {
+  color: var(--muted);
+}
+.more {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent) !important;
+}
+.more:hover {
+  color: var(--deep) !important;
+}
+
+/* Шапка */
+.siteHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 64px;
+}
+.logo {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+.logo span {
+  white-space: nowrap;
+}
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 12px;
+  font-size: 13px;
+  color: var(--ink2);
+}
+.nav a {
+  white-space: nowrap;
+}
+.nav a:hover {
+  color: var(--accent);
+}
+
+/* Лента котировок */
+.tape {
+  overflow: hidden;
+  border-block: 1px solid var(--line);
+  background: var(--card);
+  font-size: 13px;
+}
+.tapeTrack {
+  display: flex;
+  width: max-content;
+  gap: 28px;
+  padding: 8px 0;
+  animation: kc-tape 60s linear infinite;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink2);
+}
+.tapeTrack b {
+  color: var(--ink);
+}
+.tape:hover .tapeTrack {
+  animation-play-state: paused;
+}
+@keyframes kc-tape {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Срочно */
+.urgent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 16px;
+  padding: 12px 16px;
+  border: 1px solid #f0d7a8;
+  border-radius: 12px;
+  background: #fff8ea;
+  font-size: 14px;
+}
+.urgent > b {
+  color: #9a5b00;
+}
+.urgent small {
+  color: var(--muted);
+}
+.urgent a:hover {
+  color: var(--accent);
+}
+
+/* Кнопки */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.btn,
+.ghostBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 15px;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.btn {
+  background: var(--accent);
+  color: #fff !important;
+}
+.btn:hover {
+  background: var(--deep);
+}
+.ghostBtn {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink) !important;
+}
+.ghostBtn:hover {
+  border-color: var(--accent);
+}
+
+/* Слайды */
+.slides {
+  display: grid;
+  gap: 16px;
+}
+.slide {
+  display: grid;
+  gap: 10px;
+}
+.slide h3 {
+  font-size: 22px;
+}
+.slide p {
+  color: var(--ink2);
+}
+.slide .actions {
+  margin-top: 6px;
+}
+
+/* Аукционы ГЦБ */
+.auctions {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.auctions li {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.auctions li:last-child {
+  border-bottom: 0;
+}
+.auctions time {
+  color: var(--muted);
+  font-size: 14px;
+}
+.auctions span {
+  font-weight: 700;
+  text-align: right;
+}
+.auctions em {
+  grid-column: 2 / -1;
+  color: var(--muted);
+  font-size: 13px;
+  font-style: normal;
+}
+
+/* Услуги */
+.services {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.services a {
+  display: grid;
+  gap: 4px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.services li:last-child a {
+  border-bottom: 0;
+}
+.services b {
+  font-weight: 700;
+}
+.services a:hover b {
+  color: var(--accent);
+}
+.services span {
+  color: var(--ink2);
+  font-size: 14px;
+}
+
+/* Шаги */
+.steps {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  display: grid;
+  gap: 4px;
+}
+.steps small {
+  color: var(--accent);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.steps b {
+  font-size: 18px;
+}
+.steps span {
+  color: var(--ink2);
+  font-size: 15px;
+}
+.steps a {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Подвал */
+.footer {
+  display: grid;
+  gap: 24px;
+  padding: 40px 0 96px;
+  font-size: 14px;
+  color: var(--ink2);
+}
+.footGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+}
+.footGrid > div {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.footGrid b {
+  color: var(--ink);
+}
+.footGrid a:hover {
+  color: var(--accent);
+}
+.legal {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Данные: изменение, итоги */
+.delta {
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.8em;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.delta[data-dir="up"] {
+  color: var(--up);
+}
+.delta[data-dir="down"] {
+  color: var(--down);
+}
+.rows {
+  display: grid;
+  margin: 0;
+}
+.rows > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.rows > div:last-child {
+  border-bottom: 0;
+}
+.rows dt {
+  color: var(--ink2);
+}
+.rows dd {
+  margin: 0;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Таблицы */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.table th,
+.table td {
+  padding: 11px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+.table thead th {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.table th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+.table td:last-child,
+.table th:last-child {
+  padding-right: 0;
+}
+.table tbody th small {
+  color: var(--muted);
+  font-weight: 400;
+}
+.table tbody th a:hover b {
+  color: var(--accent);
+}
+.table .left {
+  max-width: 260px;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+}
+
+/* Списки: сделки */
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+.list li:last-child {
+  border-bottom: 0;
+}
+.list span {
+  overflow: hidden;
+  color: var(--ink2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.list em {
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Лидеры недели */
+.leaders {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.leaders li {
+  display: grid;
+  gap: 5px;
+}
+.leaders span {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.leaders em {
+  font-style: normal;
+  color: var(--ink2);
+}
+.leaders i {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent) var(--w), var(--soft) var(--w));
+}
+
+/* Лента новостей */
+.feed {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.feed a {
+  display: grid;
+  gap: 3px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.feed li:last-child a {
+  border-bottom: 0;
+}
+.feed small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.feed b {
+  font-weight: 600;
+}
+.feed a:hover b {
+  color: var(--accent);
+}
+
+/* Партнёры: только логотип и короткое имя */
+.partners {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.partner {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 18px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  text-align: center;
+  transition: border-color 0.15s;
+}
+.partner:hover {
+  border-color: var(--brand);
+}
+.partnerLogo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 44px;
+}
+.partnerLogo img {
+  object-fit: contain;
+}
+.partner > b {
+  font-size: 14px;
+}
+.partner > small,
+.partner > span,
+.partner > em {
+  display: none;
+}
+
+/* Фото-блоки: услуги и новости */
+.photo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 14px;
+  background: var(--soft);
+}
+.photo img {
+  object-fit: cover;
+  transition: transform 0.4s;
+}
+.photoServices,
+.newsCards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.photoServices a,
+.newsCards a {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.photoServices a:hover img,
+.newsCards a:hover img {
+  transform: scale(1.04);
+}
+.photoServices b,
+.newsCards b {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.photoServices b {
+  margin-top: 6px;
+}
+.photoServices a:hover b,
+.newsCards a:hover b {
+  color: var(--accent);
+}
+.photoServices span:not(.photo),
+.newsCards span:not(.photo) {
+  color: var(--ink2);
+  font-size: 15px;
+}
+.newsCards small {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.newsCards span:not(.photo) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+/* Вкладки (Tabs) */
+.tabs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.tabsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tabList {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+}
+.tabList button {
+  flex: none;
+  padding: 8px 15px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tabList button[aria-selected="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.tabPanel {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+/* График индекса (FullChart) */
+.chartCard {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.chartTop {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+.switcher {
+  display: inline-flex;
+  gap: 4px;
+}
+.switcher button {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.switcher button[aria-pressed="true"] {
+  background: var(--soft);
+  color: var(--deep);
+}
+.chartValue {
+  display: none;
+}
+.bigChart {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
+.bigChartPlot {
+  position: relative;
+  height: 180px;
+  margin-right: 60px;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.bigChartPlot svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.bigChartPlot svg stop {
+  stop-color: var(--brand);
+}
+.bigGrid {
+  fill: none;
+  stroke: var(--line);
+  vector-effect: non-scaling-stroke;
+}
+.bigLine {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+}
+.bigTick {
+  position: absolute;
+  left: calc(100% + 10px);
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transform: translateY(-50%);
+}
+.bigCursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--ink);
+  opacity: 0.2;
+  pointer-events: none;
+}
+.bigDot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--card);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+.bigTip {
+  position: absolute;
+  display: grid;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 12px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 10px));
+}
+.bigTip[data-edge="right"] {
+  transform: translate(calc(-100% - 10px), -50%);
+}
+.bigTip[data-edge="left"] {
+  transform: translate(10px, -50%);
+}
+.bigDates {
+  display: flex;
+  justify-content: space-between;
+  margin-right: 60px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 900px) {
+  .footGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .partners {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .photoServices,
+  .newsCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .photoServices,
+  .newsCards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 720px) {
+  .wrap {
+    width: calc(100% - 32px);
+  }
+  .nav {
+    display: none;
+  }
+  .bigChartPlot,
+  .bigDates {
+    margin-right: 48px;
+  }
+  .bigDates span:nth-child(even) {
+    display: none;
+  }
+  .auctions li {
+    grid-template-columns: 84px minmax(0, 1fr) auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page *,
+  .tapeTrack {
+    animation: none !important;
+    transition: none !important;
+  }
+}

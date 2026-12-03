@@ -1821,3 +1821,69 @@ button.visitStat[data-on] {
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Рекомендация заполнить перевод KY/EN: необязательно, поэтому не красная, а мягкая жёлтая. */
+.localeRecommend {
+  margin: 6px 0 0;
+  padding: 8px 12px;
+  border: 1px solid #f0d28a;
+  border-radius: 8px;
+  background: #fff8e6;
+  color: #7a5200;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* Теги в форме новости: переключатели и подсказки по тексту. */
+.tagPicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.tagPicker button,
+.tagSuggest button {
+  padding: 6px 12px;
+  border: 1px solid var(--admin-line);
+  border-radius: 999px;
+  background: var(--admin-surface);
+  color: var(--admin-ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tagPicker button[aria-pressed="true"] {
+  border-color: var(--admin-brand);
+  background: var(--admin-brand);
+  color: #fff;
+  font-weight: 700;
+}
+
+.tagPicker button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tagPicker button:focus-visible,
+.tagSuggest button:focus-visible {
+  outline: 2px solid var(--admin-brand);
+  outline-offset: 2px;
+}
+
+.tagSuggest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  color: var(--admin-muted);
+  font-size: 13px;
+}
+
+.tagSuggest button {
+  border-style: dashed;
+  border-color: var(--admin-brand);
+  color: var(--admin-brand-strong, var(--admin-brand));
+}

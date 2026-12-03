@@ -53,7 +53,7 @@ export default async function EkranConcept() {
   const [lead, ...rest] = data.news;
 
   return (
-    <ConceptPage accent="#c8f560">
+    <ConceptPage accent="#57b6c0">
       <div className={css.page}>
         <a className={css.skip} href="#main">
           Перейти к содержимому
@@ -128,8 +128,8 @@ export default async function EkranConcept() {
                 <svg viewBox="0 0 1200 360" preserveAspectRatio="none" className={css.chart} aria-hidden="true" data-reveal>
                   <defs>
                     <linearGradient id="ekran-fill" x1="0" x2="0" y1="0" y2="1">
-                      <stop offset="0" stopColor="#c8f560" stopOpacity="0.4" />
-                      <stop offset="1" stopColor="#c8f560" stopOpacity="0" />
+                      <stop offset="0" stopColor="#57b6c0" stopOpacity="0.4" />
+                      <stop offset="1" stopColor="#57b6c0" stopOpacity="0" />
                     </linearGradient>
                   </defs>
                   <path d={chart.area} fill="url(#ekran-fill)" />

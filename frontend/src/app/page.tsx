@@ -3,19 +3,6 @@ import { isGeneralNews } from "@/lib/cms/types";
 import { findIssuer, loadIssuerData, loadPublicContent } from "@/lib/cms/public";
 import { loadMarketData } from "@/lib/market-data";
 import { loadArchiveLatest } from "@/lib/kse-live";
-import { Nunito_Sans } from "next/font/google";
-
-/**
- * Шрифт главной — Avenir. Он платный и есть только на Mac/iPhone (там берётся системный), поэтому для Windows и
- * Android подставляется Nunito Sans — ближайший к нему бесплатный шрифт. Только на главной: остальные страницы
- * сайта остаются на Manrope и Unbounded.
- */
-const avenirFallback = Nunito_Sans({ subsets: ["latin", "cyrillic"], weight: ["400", "500", "600", "700", "800", "900"], display: "swap" });
-const avenir = `"Avenir Next", Avenir, ${avenirFallback.style.fontFamily}, system-ui, sans-serif`;
-// Чуть жирнее обычного: текст 500 вместо 400, заголовки 800.
-const homeFontCss = `html:has([data-home-font]){--font-sans:${avenir};--font-display:${avenir};}
-html:has([data-home-font]) body{font-weight:500;}
-html:has([data-home-font]) :is(h1,h2,h3){font-weight:800;}`;
 
 export const dynamic = "force-dynamic";
 
@@ -69,9 +56,6 @@ export default async function Home() {
 
   return (
     <>
-      {/* Метка и правило шрифта главной (Avenir): действуют, пока открыта главная, — и на шапку, и на подвал. */}
-      <style>{homeFontCss}</style>
-      <span data-home-font hidden />
       {/* «<» экранируем: иначе e-mail или телефон из админки вида «</script><script>…» выполнился бы на главной. */}
       <script
         type="application/ld+json"

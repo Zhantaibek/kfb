@@ -1,0 +1,161 @@
+/*
+ * Расширенная палитра для креативных макетов (86+): к бирюзе добавлены тёплые и холодные цвета — красный,
+ * жёлтый, оранжевый, зелёный, синий, фиолетовый, розовый. Фон остаётся светлым. Подключается последним
+ * в mergeCss и импортируется после модуля варианта.
+ */
+.page {
+  --c1: #e04b3f;
+  --c2: #f2b230;
+  --c3: #3fa96b;
+  --c4: #3d7fd1;
+  --c5: #8a5cc7;
+  --c6: #2c9aa5;
+  --c7: #f08a3c;
+  --c8: #e46f97;
+}
+
+/* Цветная черта под заголовками разделов */
+.head h2::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 6px;
+  margin-top: 12px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--c1) 0 25%, var(--c2) 25% 50%, var(--c3) 50% 75%, var(--c4) 75% 100%);
+}
+
+/* Лента котировок: тикеры разными цветами */
+.tapeTrack a:nth-child(6n + 1) b {
+  color: var(--c1);
+}
+.tapeTrack a:nth-child(6n + 2) b {
+  color: var(--c4);
+}
+.tapeTrack a:nth-child(6n + 3) b {
+  color: var(--c3);
+}
+.tapeTrack a:nth-child(6n + 4) b {
+  color: var(--c7);
+}
+.tapeTrack a:nth-child(6n + 5) b {
+  color: var(--c5);
+}
+.tapeTrack a:nth-child(6n + 6) b {
+  color: var(--c6);
+}
+
+/* Карточки рынка — цветная полоса сверху */
+.trio > .card:nth-child(1) {
+  border-top: 6px solid var(--c4);
+}
+.trio > .card:nth-child(2) {
+  border-top: 6px solid var(--c1);
+}
+.stack > .card:nth-child(1) {
+  border-top: 6px solid var(--c3);
+}
+.stack > .card:nth-child(2) {
+  border-top: 6px solid var(--c2);
+}
+.trio .tabList button[aria-selected="true"] {
+  border-color: var(--c1);
+  background: var(--c1);
+}
+
+/* Лидеры недели — полосы разных цветов */
+.leaders li:nth-child(6n + 1) i {
+  background: linear-gradient(90deg, var(--c1) var(--w), #f6ecea var(--w));
+}
+.leaders li:nth-child(6n + 2) i {
+  background: linear-gradient(90deg, var(--c7) var(--w), #fbf0e6 var(--w));
+}
+.leaders li:nth-child(6n + 3) i {
+  background: linear-gradient(90deg, var(--c2) var(--w), #fbf4e2 var(--w));
+}
+.leaders li:nth-child(6n + 4) i {
+  background: linear-gradient(90deg, var(--c3) var(--w), #e8f5ed var(--w));
+}
+.leaders li:nth-child(6n + 5) i {
+  background: linear-gradient(90deg, var(--c4) var(--w), #e8f0fa var(--w));
+}
+.leaders li:nth-child(6n + 6) i {
+  background: linear-gradient(90deg, var(--c5) var(--w), #f0eaf8 var(--w));
+}
+
+/* Слайды, услуги, новости — цветной акцент у фото и ссылок */
+.slides3 li:nth-child(1) .photo,
+.photoServices li:nth-child(1) .photo,
+.newsCards li:nth-child(1) .photo {
+  box-shadow: 0 6px 0 var(--c1);
+}
+.slides3 li:nth-child(2) .photo,
+.photoServices li:nth-child(2) .photo,
+.newsCards li:nth-child(2) .photo {
+  box-shadow: 0 6px 0 var(--c2);
+}
+.slides3 li:nth-child(3) .photo,
+.photoServices li:nth-child(3) .photo,
+.newsCards li:nth-child(3) .photo {
+  box-shadow: 0 6px 0 var(--c4);
+}
+.photoServices li:nth-child(4) .photo {
+  box-shadow: 0 6px 0 var(--c3);
+}
+.photoServices li:nth-child(5) .photo {
+  box-shadow: 0 6px 0 var(--c5);
+}
+.photoServices li:nth-child(6) .photo {
+  box-shadow: 0 6px 0 var(--c7);
+}
+.slides3 li:nth-child(1) em {
+  color: var(--c1);
+}
+.slides3 li:nth-child(2) em {
+  color: #c98a0e;
+}
+.slides3 li:nth-child(3) em {
+  color: var(--c4);
+}
+.slides3 b,
+.photoServices b {
+  margin-top: 12px;
+}
+
+/* Партнёры — цветная полоса сверху */
+.partner {
+  border-top-width: 5px;
+}
+.partner:nth-child(8n + 1) {
+  border-top-color: var(--c1);
+}
+.partner:nth-child(8n + 2) {
+  border-top-color: var(--c2);
+}
+.partner:nth-child(8n + 3) {
+  border-top-color: var(--c3);
+}
+.partner:nth-child(8n + 4) {
+  border-top-color: var(--c4);
+}
+.partner:nth-child(8n + 5) {
+  border-top-color: var(--c5);
+}
+.partner:nth-child(8n + 6) {
+  border-top-color: var(--c6);
+}
+.partner:nth-child(8n + 7) {
+  border-top-color: var(--c7);
+}
+.partner:nth-child(8n + 8) {
+  border-top-color: var(--c8);
+}
+
+/* Срочно — тёплый красный */
+.urgent {
+  border-color: #f3c2bd;
+  background: #fff1ef;
+}
+.urgent > b {
+  color: var(--c1);
+}

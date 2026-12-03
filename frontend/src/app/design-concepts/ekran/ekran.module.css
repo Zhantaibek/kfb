@@ -1,12 +1,12 @@
 /* Концепция 60 — «Экран». Полноэкранные «слайды», глубокий зелёный, лайм и крем. Базовый кегль 24px. */
 
 .page {
-  --green: #0f3d2e;
-  --green2: #0a2b20;
-  --lime: #c8f560;
-  --cream: #f3efe4;
-  --ink: #0b1a14;
-  --muted: #8fa89c;
+  --green: #1d4f55;
+  --green2: #153b40;
+  --lime: #57b6c0;
+  --cream: #f3f7f7;
+  --ink: #0f2a2e;
+  --muted: #8fb0b3;
   --up: #7ee787;
   --down: #ff8f8f;
   min-height: 100vh;
@@ -75,13 +75,13 @@
 .btn:hover,
 .btnLime:hover {
   transform: translateY(-3px);
-  background: #d9ff7a;
+  background: #7fcbd3;
 }
 .btnGhost {
-  border: 2px solid rgb(243 239 228 / 0.5);
+  border: 2px solid rgb(243 247 247 / 0.5);
 }
 .btnGhost:hover {
-  background: rgb(243 239 228 / 0.1);
+  background: rgb(243 247 247 / 0.1);
 }
 .btnDark {
   background: var(--ink);
@@ -101,7 +101,7 @@
   gap: 40px;
   height: 104px;
   padding: 0 48px;
-  background: linear-gradient(180deg, rgb(10 43 32 / 0.9), rgb(10 43 32 / 0));
+  background: linear-gradient(180deg, rgb(21 59 64 / 0.9), rgb(21 59 64 / 0));
 }
 .logo {
   display: flex;
@@ -127,7 +127,7 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #6b7d75;
+  background: #6e8285;
 }
 .status i[data-open] {
   background: var(--lime);
@@ -223,7 +223,7 @@
 .lead {
   margin: 0 0 44px;
   font-size: 30px;
-  color: #cfdad3;
+  color: #cfe0e2;
 }
 .ctas {
   display: flex;
@@ -244,7 +244,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgb(15 61 46 / 0.95) 20%, rgb(15 61 46 / 0.3) 100%);
+  background: linear-gradient(90deg, rgb(29 79 85 / 0.95) 20%, rgb(29 79 85 / 0.3) 100%);
 }
 .start h1 {
   margin: 0 0 30px;
@@ -302,7 +302,7 @@
   justify-content: space-between;
   gap: 20px;
   padding-top: 16px;
-  border-top: 1px solid rgb(243 239 228 / 0.2);
+  border-top: 1px solid rgb(243 247 247 / 0.2);
   font-size: 21px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -319,7 +319,7 @@
   color: var(--green);
 }
 .quotes .delta {
-  color: #6b7d75;
+  color: #6e8285;
 }
 .quotes .delta[data-dir="up"] {
   color: #15803d;
@@ -340,17 +340,17 @@
   text-align: right;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #5c6e66;
+  color: #5a7073;
 }
 .table thead th:nth-child(-n + 2) {
   text-align: left;
 }
 .table tbody tr {
-  border-bottom: 1px solid #cdd6cf;
+  border-bottom: 1px solid #cfdcdd;
   transition: background 0.2s;
 }
 .table tbody tr:hover {
-  background: #e9e4d6;
+  background: #e3eeef;
 }
 .table tbody th {
   padding: 22px 0;
@@ -372,7 +372,7 @@
   overflow: hidden;
   text-align: left;
   font-weight: 500;
-  color: #5c6e66;
+  color: #5a7073;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -414,11 +414,11 @@
   align-items: center;
   padding: 24px 30px;
   border-radius: 20px;
-  background: rgb(11 26 20 / 0.08);
+  background: rgb(15 42 46 / 0.08);
   transition: background 0.2s;
 }
 .auctions li:hover {
-  background: rgb(11 26 20 / 0.14);
+  background: rgb(15 42 46 / 0.14);
 }
 .auctions b {
   grid-row: span 2;
@@ -485,7 +485,7 @@
 .whoCard > span:last-child {
   padding: 0 10px;
   font-size: 23px;
-  color: #cfdad3;
+  color: #cfe0e2;
 }
 
 .news {
@@ -522,7 +522,7 @@
 }
 .leadNews small {
   font-size: 20px;
-  color: #5c6e66;
+  color: #5a7073;
 }
 .leadNews b {
   font-family: var(--font-display), sans-serif;
@@ -531,7 +531,7 @@
 }
 .leadNews > span:last-child {
   font-size: 24px;
-  color: #3f534a;
+  color: #3f5659;
 }
 .newsList {
   margin: 0;
@@ -540,7 +540,7 @@
   border-top: 3px solid var(--ink);
 }
 .newsList li {
-  border-bottom: 1px solid #cdd6cf;
+  border-bottom: 1px solid #cfdcdd;
 }
 .newsList a {
   display: grid;
@@ -557,7 +557,7 @@
 .newsList small {
   font-size: 19px;
   font-weight: 500;
-  color: #5c6e66;
+  color: #5a7073;
 }
 
 .contacts {

@@ -1,0 +1,349 @@
+/* Концепция 92 — «Рубрики»: деловой портал с цветными рубриками и плашками разделов. */
+.page {
+  --bg: #ffffff;
+  --navy: #1f3a5f;
+  --tealx: #2c7e87;
+  --wine: #8c2f39;
+  --ochre: #a8741a;
+  --olive: #4f6b45;
+  --plum: #5b4a7a;
+  --accent: #1f3a5f;
+  --deep: #152a45;
+}
+.page [data-tone="navy"] {
+  --t: var(--navy);
+  --tt: #e9eef5;
+}
+.page [data-tone="teal"] {
+  --t: var(--tealx);
+  --tt: #e6f2f3;
+}
+.page [data-tone="wine"] {
+  --t: var(--wine);
+  --tt: #f6eaeb;
+}
+.page [data-tone="ochre"] {
+  --t: var(--ochre);
+  --tt: #f7f0e2;
+}
+.page [data-tone="olive"] {
+  --t: var(--olive);
+  --tt: #edf2eb;
+}
+.page [data-tone="plum"] {
+  --t: var(--plum);
+  --tt: #efecf5;
+}
+.top {
+  background: #fff;
+}
+
+/* Строка рубрик */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: rgb(255 255 255 / 0.97);
+}
+.bar .wrap {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+}
+.bar a {
+  flex: none;
+  padding: 12px 18px 10px;
+  border-bottom: 4px solid var(--t);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  transition: background 0.15s;
+}
+.bar a:hover,
+.bar a:focus-visible {
+  background: var(--tt);
+  color: var(--t);
+}
+
+/* Первый экран */
+.hero {
+  padding: 44px 0 40px;
+}
+.heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 48px;
+}
+.heroText {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 16px;
+}
+.kicker {
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.heroText h1 {
+  font-size: 50px;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+.lead {
+  color: var(--ink2);
+  font-size: 18px;
+}
+.btn {
+  border-radius: 3px;
+  background: var(--t, var(--navy));
+}
+.btn:hover {
+  background: var(--deep);
+}
+.ghostBtn {
+  border-radius: 3px;
+}
+.today {
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: #f7f8fa;
+}
+.today h2 {
+  margin-bottom: 10px !important;
+  font-size: 20px;
+}
+.today ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.today a {
+  display: grid;
+  gap: 2px;
+  padding: 11px 0 11px 14px;
+  border-bottom: 1px solid var(--line);
+  border-left: 4px solid var(--t);
+}
+.today li:last-child a {
+  border-bottom: 0;
+}
+.today small {
+  color: var(--t);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.today b {
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.today a:hover b {
+  color: var(--t);
+}
+.today span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.urgentRow {
+  padding-top: 24px;
+}
+
+/* Рубрика: сплошная плашка и содержимое */
+.rubric {
+  margin-top: 64px;
+  scroll-margin-top: 50px;
+}
+.plate {
+  background: var(--t);
+  color: #fff;
+}
+.plate .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 4px 24px;
+  padding: 26px 0 24px;
+}
+.plate small {
+  grid-column: 1 / -1;
+  color: rgb(255 255 255 / 0.8);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.plate h2 {
+  font-size: 34px;
+  letter-spacing: -0.01em;
+}
+.plate p {
+  grid-column: 1;
+  max-width: 760px;
+  color: rgb(255 255 255 / 0.9);
+}
+.plateLink {
+  grid-column: 2;
+  grid-row: 2 / 4;
+  align-self: center;
+  padding: 10px 16px;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  border-radius: 3px;
+  color: #fff !important;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.plateLink:hover {
+  background: rgb(255 255 255 / 0.15);
+}
+.rubricBody {
+  display: grid;
+  gap: 20px;
+  padding-top: 28px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.card {
+  border-radius: 3px;
+  border-top: 3px solid var(--t);
+}
+.text {
+  color: var(--ink2);
+}
+.card .ghostBtn {
+  justify-self: start;
+}
+.value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 44px;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.value .delta {
+  font-size: 15px;
+}
+.bigLine {
+  stroke: var(--navy);
+}
+.bigChartPlot svg stop {
+  stop-color: var(--navy);
+}
+.tabList button[aria-selected="true"] {
+  border-color: var(--t);
+  background: var(--t);
+}
+.more,
+.steps a,
+.steps small {
+  color: var(--t) !important;
+}
+.leaders i {
+  background: linear-gradient(90deg, var(--t) var(--w), var(--tt) var(--w));
+}
+.steps {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+.steps li {
+  padding: 22px;
+  border-right: 1px solid var(--line);
+  background: var(--tt);
+}
+.steps li:last-child {
+  border-right: 0;
+}
+.photo {
+  border-radius: 3px;
+}
+.photoServices a:hover b {
+  color: var(--t);
+}
+.subhead {
+  margin-top: 16px !important;
+  font-size: 20px;
+}
+.partner {
+  border-radius: 3px;
+}
+.partner:hover {
+  border-color: var(--t);
+}
+.foot {
+  margin-top: 80px;
+  border-top: 4px solid var(--navy);
+  background: #f7f8fa;
+}
+
+@media (max-width: 1080px) {
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .steps li:nth-child(2) {
+    border-right: 0;
+  }
+  .steps li:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--line);
+  }
+}
+@media (max-width: 900px) {
+  .heroGrid,
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .plate .wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .plateLink {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+    margin-top: 8px;
+  }
+}
+@media (max-width: 720px) {
+  .hero {
+    padding: 28px 0;
+  }
+  .heroText h1 {
+    font-size: 32px;
+  }
+  .bar a {
+    padding: 10px 12px 8px;
+    font-size: 14px;
+  }
+  .plate h2 {
+    font-size: 26px;
+  }
+  .rubric {
+    margin-top: 48px;
+  }
+  .value {
+    font-size: 36px;
+  }
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .steps li {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}

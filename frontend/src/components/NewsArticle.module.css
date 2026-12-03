@@ -1,0 +1,276 @@
+/* Страница новости: текст + колонка подборок справа. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 40px;
+  align-items: start;
+}
+
+.main {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.photo {
+  position: relative;
+  aspect-ratio: 16 / 8;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--brand-soft);
+}
+
+.aside {
+  position: sticky;
+  top: 96px;
+  display: grid;
+  gap: 32px;
+}
+
+.aside h2,
+.more h2 {
+  margin: 0 0 14px;
+  font-size: 1.2rem;
+  letter-spacing: -0.01em;
+}
+
+.aside ul,
+.more ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Метка рубрики и дата. */
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.78rem;
+}
+
+.badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.74rem;
+  background: var(--brand-strong);
+}
+
+.badge[data-tone="company"] {
+  background: #c8692c;
+}
+
+.badge[data-tone="analytics"] {
+  background: #7a55a8;
+}
+
+.badge[data-tone="urgent"] {
+  background: #c23b3b;
+}
+
+.date {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.date svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+/* Похожие новости — список с разделителями. */
+.similar li + li {
+  border-top: 1px solid var(--line);
+}
+
+.similarItem {
+  display: grid;
+  gap: 8px;
+  padding: 14px 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.similarTitle {
+  line-height: 1.4;
+}
+
+.similarItem:hover .similarTitle,
+.moreItem:hover b {
+  color: var(--brand-text);
+}
+
+.similarItem:focus-visible,
+.moreItem:focus-visible,
+.topics a:focus-visible,
+.socials a:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+/* Темы — «таблетки», ведут в поиск по архиву. */
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.topics a {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 6%, var(--surface));
+  color: var(--ink);
+  font-size: 0.86rem;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+/* Теги самой новости — бирюзовой обводкой. */
+.topics a[data-own] {
+  background: var(--brand-soft);
+  color: var(--brand-text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 55%, transparent);
+  font-weight: 700;
+}
+
+.topics a:hover {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+/* Соцсети. */
+.socials {
+  display: grid;
+  gap: 10px;
+}
+
+.socials a {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+}
+
+.socialIcon svg {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+
+.socials b {
+  display: block;
+}
+
+.socials small {
+  color: var(--ink-muted);
+}
+
+.follow {
+  padding: 5px 12px;
+  border: 1px solid var(--brand);
+  border-radius: 999px;
+  color: var(--brand-text);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.socials a:hover .follow {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+/* Читайте также — текст слева, фото справа. */
+.more {
+  margin-top: 24px;
+}
+
+.more li + li {
+  border-top: 1px solid var(--line);
+}
+
+.moreItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: 24px;
+  align-items: center;
+  padding: 18px 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.moreText {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.moreText .meta {
+  justify-content: flex-start;
+  gap: 16px;
+}
+
+.moreText b {
+  font-size: 1.08rem;
+  line-height: 1.35;
+}
+
+.moreExcerpt {
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.source {
+  color: var(--brand-text);
+  font-size: 0.82rem;
+}
+
+.moreImg {
+  width: 200px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 10px;
+  background: var(--brand-soft);
+}
+
+@media (max-width: 1000px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .aside {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .moreItem {
+    grid-template-columns: minmax(0, 1fr) 110px;
+    gap: 14px;
+  }
+
+  .moreImg {
+    width: 110px;
+  }
+}

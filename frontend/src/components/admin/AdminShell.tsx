@@ -26,9 +26,11 @@ const groups: { title: string; items: NavItem[] }[] = [
     title: "Контент",
     items: [
       { href: "/admin/news", label: "Новости", icon: "news" as const },
+      { href: "/admin/news-tags", label: "Теги новостей", icon: "menu" as const },
       { href: "/admin/menu", label: "Меню и страницы", icon: "menu" as const },
       { href: "/admin/management", label: "Руководство", icon: "users" as const },
       { href: "/admin/disclosure", label: "Раскрытие информации", icon: "news" as const },
+      { href: "/admin/members", label: "Участники торгов", icon: "users" as const },
       { href: "/admin/partners", label: "Партнёры", icon: "users" as const },
       { href: "/admin/sustainable", label: "Устойчивое развитие", icon: "site" as const },
       { href: "/admin/gcb-invest", label: "Инвестиции в ГЦБ", icon: "site" as const },
@@ -50,8 +52,10 @@ const groups: { title: string; items: NavItem[] }[] = [
 const titles: Record<string, { title: string; lead: string }> = {
   "/admin/dashboard": { title: "Панель управления", lead: "Обзор CMS, API и быстрые переходы" },
   "/admin/news": { title: "Новости", lead: "Публикации сайта" },
+  "/admin/news-tags": { title: "Теги новостей", lead: "Список тегов: похожие новости, фильтр раздела «Новости», разметка архива" },
   "/admin/menu": { title: "Меню и страницы", lead: "Меню, тексты разделов, блоки главной и карточки разделов" },
   "/admin/management": { title: "Руководство", lead: "Совет директоров и исполнительный орган" },
+  "/admin/members": { title: "Участники торгов", lead: "Брокеры и дилеры: логотип, контакты, допуск к торгам" },
   "/admin/partners": { title: "Партнёры", lead: "Блок «Наши партнеры» на главной и страницы партнёров" },
   "/admin/sustainable": { title: "Устойчивое развитие", lead: "Сектор устойчивого развития: тексты, бумаги, верификаторы, ESG-отчёты" },
   "/admin/gcb-invest": { title: "Инвестиции в ГЦБ", lead: "Тексты страницы, брокеры и банки" },

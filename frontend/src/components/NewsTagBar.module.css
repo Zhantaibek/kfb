@@ -1,0 +1,45 @@
+/* Фильтр по тегам на странице «Новости». */
+.bar {
+  margin-top: 18px;
+  scroll-margin-top: 110px;
+}
+
+.bar ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar a {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 6%, var(--surface));
+  color: var(--ink);
+  font-size: 0.88rem;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.bar a:hover {
+  background: color-mix(in srgb, var(--brand) 18%, var(--surface));
+}
+
+.bar a[aria-current="page"] {
+  background: var(--brand);
+  color: var(--on-brand);
+  font-weight: 700;
+}
+
+.bar a:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.empty {
+  margin: 14px 0 0;
+  color: var(--ink-muted);
+}

@@ -1,0 +1,321 @@
+/* Концепция 89 — «Схема»: сайт биржи схемой метро из трёх линий. */
+.page {
+  --bg: #ffffff;
+  --market: #2c9aa5;
+  --invest: #f08a3c;
+  --issuer: #3d7fd1;
+}
+.top {
+  border-bottom: 1px solid var(--line);
+}
+.page [data-line="market"] {
+  --c: var(--market);
+}
+.page [data-line="invest"] {
+  --c: var(--invest);
+}
+.page [data-line="issuer"] {
+  --c: var(--issuer);
+}
+
+/* Первый экран */
+.hero {
+  padding: 48px 0 56px;
+  background:
+    linear-gradient(90deg, rgb(44 126 135 / 0.05) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(0deg, rgb(44 126 135 / 0.05) 1px, transparent 1px) 0 0 / 40px 40px,
+    #fafcfc;
+}
+.heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: 40px;
+}
+.heroText {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+.kicker {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.heroText h1 {
+  font-size: 50px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.lead {
+  color: var(--ink2);
+  font-size: 18px;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.legend i {
+  width: 28px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--c);
+}
+
+/* Схема */
+.map {
+  position: relative;
+  aspect-ratio: 600 / 440;
+}
+.map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.map polyline {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.map circle[data-line] {
+  fill: #fff;
+  stroke: var(--c);
+  stroke-width: 4;
+}
+.hubRing {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 5;
+}
+.hubCore {
+  fill: var(--ink);
+}
+.station {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  gap: 0;
+  width: max-content;
+  max-width: 170px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.9);
+  line-height: 1.25;
+}
+.station b {
+  font-size: 14px;
+}
+.station small {
+  color: var(--c, var(--muted));
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.station:hover b,
+.station:focus-visible b {
+  color: var(--c, var(--accent));
+  text-decoration: underline;
+}
+.station[data-side="t"] {
+  transform: translate(-50%, calc(-100% - 14px));
+  text-align: center;
+}
+.station[data-side="b"] {
+  transform: translate(-50%, 14px);
+  text-align: center;
+}
+.station[data-side="l"] {
+  transform: translate(calc(-100% - 16px), -50%);
+  text-align: right;
+}
+.station[data-side="r"] {
+  transform: translate(16px, -50%);
+}
+.hub {
+  transform: translate(-50%, 14px) !important;
+}
+.hub b {
+  font-size: 16px;
+}
+
+/* Метки линий между разделами */
+.lineMark {
+  position: relative;
+  height: 10px;
+  margin-bottom: -60px;
+  border-radius: 5px;
+  background: var(--c);
+}
+.lineMark span {
+  position: absolute;
+  top: 50%;
+  left: 24px;
+  padding: 4px 14px;
+  border: 3px solid var(--c);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--c);
+  font-size: 13px;
+  font-weight: 700;
+  transform: translateY(-50%);
+}
+
+/* Поездка по линии */
+.ride {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ride::before {
+  content: "";
+  position: absolute;
+  top: 11px;
+  right: 10%;
+  left: 2%;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--invest);
+}
+.ride li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.stop {
+  width: 32px;
+  height: 32px;
+  margin-bottom: 8px;
+  border: 5px solid var(--invest);
+  border-radius: 50%;
+  background: #fff;
+}
+.ride small {
+  color: var(--invest);
+  font-size: 13px;
+  font-weight: 700;
+}
+.ride b {
+  font-size: 17px;
+}
+.ride span:not(.stop) {
+  color: var(--ink2);
+  font-size: 14px;
+}
+.ride a {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+.final .stop {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 6px #fff, inset 0 0 0 20px var(--ink);
+}
+.final small {
+  color: var(--ink);
+}
+.foot {
+  border-top: 1px solid var(--line);
+  background: #f4f7f8;
+}
+
+@media (max-width: 1080px) {
+  .heroGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ride {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 32px;
+  }
+  .ride::before {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .hero {
+    padding: 28px 0 36px;
+  }
+  .heroText h1 {
+    font-size: 32px;
+  }
+  .map {
+    margin: 0 -8px;
+  }
+  .station {
+    max-width: 110px;
+    padding: 2px 4px;
+  }
+  .station b {
+    font-size: 10px;
+  }
+  /* У правого края подпись прижата вправо, чтобы не выходить за экран */
+  .station[data-edge="r"][data-side="t"] {
+    transform: translate(calc(-100% + 14px), calc(-100% - 14px));
+    text-align: right;
+  }
+  .station[data-edge="r"][data-side="b"] {
+    transform: translate(calc(-100% + 14px), 14px);
+    text-align: right;
+  }
+  .station small {
+    font-size: 9px;
+  }
+  .map polyline {
+    stroke-width: 8;
+  }
+  .ride {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lineMark {
+    margin-bottom: -40px;
+  }
+}
+
+/* Расширенная палитра */
+.hero {
+  background:
+    linear-gradient(90deg, rgb(61 127 209 / 0.06) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(0deg, rgb(240 138 60 / 0.06) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(135deg, #eef6ff 0%, #fff5ec 100%);
+}
+.hubRing {
+  stroke: var(--c1);
+}
+.hubCore {
+  fill: var(--c1);
+}
+.ride li:nth-child(1) .stop {
+  border-color: var(--c1);
+}
+.ride li:nth-child(2) .stop {
+  border-color: var(--c2);
+}
+.ride li:nth-child(3) .stop {
+  border-color: var(--c3);
+}
+.ride li:nth-child(4) .stop {
+  border-color: var(--c4);
+}
+.foot {
+  background: linear-gradient(135deg, #eef6ff 0%, #fff1e6 100%);
+}

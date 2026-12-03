@@ -151,6 +151,15 @@ export async function pruneOldAudit() {
   await prisma.audit.deleteMany({ where: { at: { lt: cutoff } } });
 }
 
+/** Теги новости: только существующие в списке «Теги новостей», без повторов, не больше 5. */
+async function knownNewsTags(tags: unknown) {
+  if (!Array.isArray(tags)) return [];
+  const wanted = [...new Set(tags.filter((tag): tag is string => typeof tag === "string"))].slice(0, 20);
+  if (!wanted.length) return [];
+  const existing = new Set((await prisma.newsTag.findMany({ where: { slug: { in: wanted } }, select: { slug: true } })).map((row) => row.slug));
+  return wanted.filter((tag) => existing.has(tag)).slice(0, 5);
+}
+
 export async function insertAudit(entry: Omit<CmsAudit, "id" | "at">) {
   await prisma.audit.create({
     data: {
@@ -252,6 +261,7 @@ export async function createItem(collection: MutableCollection, item: Record<str
           photo: row.photo,
           issuerSlug: row.issuerSlug || null,
           attachments: row.attachments ?? [],
+          tags: await knownNewsTags(row.tags),
           i18n: row.i18n ?? {},
           createdAt: new Date(row.createdAt),
           updatedAt: new Date(row.updatedAt),
@@ -484,6 +494,7 @@ export async function updateItem(collection: MutableCollection, id: string, item
           photo: row.photo,
           issuerSlug: row.issuerSlug || null,
           attachments: row.attachments ?? [],
+          tags: await knownNewsTags(row.tags),
           i18n: row.i18n ?? {},
           updatedAt: new Date(row.updatedAt),
         },

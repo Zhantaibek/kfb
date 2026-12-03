@@ -42,14 +42,15 @@ function weekday(iso: string, lang: string) {
 /**
  * Архив новостей старого сайта kse.kg: только дата, рубрика и заголовок; полный текст открывается на старом сайте.
  * Загружается постранично из /api/public/news/archive на языке сайта. issuerSlug — новости одной компании
- * (на её странице), без него — общий архив с поиском (страница «Новости»).
+ * (на её странице), без него — общий архив с поиском (страница «Новости»). initialQuery — поиск из адреса
+ * (/news?q=…); tag — только новости с этим тегом (фильтр по тегам на странице «Новости»).
  */
-export function NewsArchive({ issuerSlug }: { issuerSlug?: string }) {
+export function NewsArchive({ issuerSlug, initialQuery = "", tag }: { issuerSlug?: string; initialQuery?: string; tag?: string }) {
   const tr = useTr();
   const lang = useLang();
   const [page, setPage] = useState(1);
-  const [query, setQuery] = useState("");
-  const [search, setSearch] = useState("");
+  const [query, setQuery] = useState(initialQuery);
+  const [search, setSearch] = useState(initialQuery.trim());
   const [data, setData] = useState<ArchivePage | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -65,6 +66,7 @@ export function NewsArchive({ issuerSlug }: { issuerSlug?: string }) {
   useEffect(() => {
     const params = new URLSearchParams({ lang, page: String(page) });
     if (search && !issuerSlug) params.set("q", search);
+    if (tag && !issuerSlug) params.set("tag", tag);
     const path = issuerSlug ? `/api/public/news/archive/issuer/${encodeURIComponent(issuerSlug)}` : "/api/public/news/archive";
     const controller = new AbortController();
     fetch(`${path}?${params}`, { signal: controller.signal })
@@ -77,7 +79,7 @@ export function NewsArchive({ issuerSlug }: { issuerSlug?: string }) {
         if (!(error instanceof DOMException && error.name === "AbortError")) setFailed(true);
       });
     return () => controller.abort();
-  }, [lang, page, search, issuerSlug]);
+  }, [lang, page, search, issuerSlug, tag]);
 
   // У компании без архивных новостей блок не показываем вовсе.
   if (issuerSlug && data && data.total === 0) return null;

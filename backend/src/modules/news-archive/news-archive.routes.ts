@@ -2,13 +2,14 @@ import { Router } from "express";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma";
 import { asyncHandler } from "../../middleware/error";
+import { stem } from "./news-related";
 
 /**
  * Архив новостей старого сайта kse.kg (news.source_url задан): у нас только заголовок, дата и рубрика,
  * полный текст читается на старом сайте по ссылке. Отдаётся постранично — в общем контенте сайта (/api/public/content)
  * архива нет, иначе каждая страница тянула бы ~8 тыс. заголовков.
  *
- *   GET /api/public/news/archive?lang=ru&page=1&q=…        — новости биржи (и корпоративные без компании на сайте)
+ *   GET /api/public/news/archive?lang=ru&page=1&q=…&tag=…  — новости биржи (и корпоративные без компании на сайте)
  *   GET /api/public/news/archive/issuer/:slug?lang=ru&page=1 — корпоративные новости одной компании
  */
 export const newsArchiveRoutes = Router();
@@ -20,7 +21,14 @@ function readQuery(query: Record<string, unknown>) {
   const lang = typeof query.lang === "string" && LANGS.has(query.lang) ? query.lang : "ru";
   const page = Math.max(1, Math.min(10_000, Number.parseInt(String(query.page ?? "1"), 10) || 1));
   const q = typeof query.q === "string" ? query.q.trim().slice(0, 100) : "";
-  return { lang, page, q };
+  const tag = typeof query.tag === "string" ? query.tag.trim().slice(0, 60) : "";
+  return { lang, page, q, tag };
+}
+
+/** Слова поиска: длинные — по основе (stem), короткие и числа — как есть. */
+export function searchWords(q: string) {
+  const words = q.split(/[^\p{L}\p{N}]+/u).filter(Boolean).slice(0, 6);
+  return words.map((word) => (word.length >= 5 && !/^\d+$/.test(word) ? stem(word) : word));
 }
 
 async function archivePage(where: Prisma.NewsWhereInput, page: number) {
@@ -45,14 +53,17 @@ async function archivePage(where: Prisma.NewsWhereInput, page: number) {
 newsArchiveRoutes.get(
   "/archive",
   asyncHandler(async (req, res) => {
-    const { lang, page, q } = readQuery(req.query);
+    const { lang, page, q, tag } = readQuery(req.query);
     const where: Prisma.NewsWhereInput = {
+      // Тег (news_tags.slug) — архив размечен по ключевым словам тегов.
+      ...(tag ? { tags: { has: tag } } : {}),
       sourceUrl: { not: null },
       status: "published",
       lang,
       // Корпоративные новости компании показываются на её странице; без компании на сайте — здесь, в общем архиве.
       OR: [{ kind: { not: "company" } }, { issuerSlug: null }],
-      ...(q ? { title: { contains: q, mode: "insensitive" } } : {}),
+      // Каждое слово запроса — по основе: «Облигации» находит и «облигаций», «Обзор торгов» — «обзор … торгов».
+      ...(q ? { AND: searchWords(q).map((word) => ({ title: { contains: word, mode: "insensitive" as const } })) } : {}),
     };
     res.json(await archivePage(where, page));
   }),

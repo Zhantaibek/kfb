@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { slugify } from "@/lib/cms/slug";
-import { useAdminStore } from "@/lib/cms/client";
+import { adminJson, useAdminStore } from "@/lib/cms/client";
+import { suggestTags, type NewsTag } from "@/lib/cms/news-tags";
 import { useContentLang } from "@/lib/cms/use-content-lang";
 import { incompleteTranslation, isLocaleValueFilled, readLocaleField, writeLocaleField } from "@/lib/cms/locale";
 import type { CmsIssuer, CmsNews, CmsNewsAttachment, NewsKind, PublishStatus } from "@/lib/cms/types";
@@ -23,8 +24,12 @@ const empty: Omit<CmsNews, "id" | "createdAt" | "updatedAt"> = {
   photo: "",
   issuerSlug: "",
   attachments: [],
+  tags: [],
   i18n: {},
 };
+
+/** Тегов у новости — не больше (так же проверяет сервер). */
+const TAGS_MAX = 5;
 
 const newsFields = ["title", "body"];
 
@@ -190,6 +195,56 @@ function AttachmentsField({
   );
 }
 
+/**
+ * Теги новости: отметить 1–3 из общего списка («Теги новостей»). Подходящие по тексту теги подсказываются —
+ * их можно добавить одной кнопкой. Без тегов новость тоже сохранится (теги подберутся по ключевым словам).
+ */
+function TagsField({ value, tags, text, onChange }: { value: string[]; tags: NewsTag[]; text: string; onChange: (update: (tags: string[]) => string[]) => void }) {
+  const suggested = useMemo(() => suggestTags(text, tags).filter((slug) => !value.includes(slug)), [text, tags, value]);
+  if (!tags.length) return null;
+  const bySlug = new Map(tags.map((tag) => [tag.slug, tag]));
+  const full = value.length >= TAGS_MAX;
+  // От текущего списка, а не от отрисованного: два быстрых клика подряд не теряют тег.
+  const toggle = (slug: string) =>
+    onChange((current) => (current.includes(slug) ? current.filter((item) => item !== slug) : current.length >= TAGS_MAX ? current : [...current, slug]));
+  return (
+    <div className={`${css.field} ${css.wide}`} role="group" aria-labelledby="news-tags-label">
+      <span id="news-tags-label">Теги</span>
+      <div className={css.tagPicker}>
+        {tags.map((tag) => {
+          const on = value.includes(tag.slug);
+          return (
+            <button key={tag.slug} type="button" aria-pressed={on} disabled={!on && full} onClick={() => toggle(tag.slug)}>
+              {on ? "✓ " : ""}
+              {tag.label}
+            </button>
+          );
+        })}
+      </div>
+      {suggested.length && !full ? (
+        <p className={css.tagSuggest}>
+          Подходят по тексту:{" "}
+          {suggested.map((slug) => (
+            <button key={slug} type="button" onClick={() => toggle(slug)}>
+              + {bySlug.get(slug)?.label ?? slug}
+            </button>
+          ))}
+          {suggested.length > 1 ? (
+            <button type="button" onClick={() => onChange((current) => [...new Set([...current, ...suggested])].slice(0, TAGS_MAX))}>
+              Добавить все
+            </button>
+          ) : null}
+        </p>
+      ) : null}
+      <small>
+        {value.length
+          ? `Отмечено: ${value.length} из ${TAGS_MAX}. По тегам сайт подбирает похожие новости и фильтрует раздел «Новости».`
+          : "Рекомендуем отметить 1–3 темы: по ним сайт подбирает похожие новости и фильтрует раздел «Новости». Можно и без тегов."}
+      </small>
+    </div>
+  );
+}
+
 export function NewsManager() {
   const { store, error, busy, mutate, upload, setError } = useAdminStore();
   const [editing, setEditing] = useState<Partial<CmsNews> | null>(null);
@@ -201,6 +256,13 @@ export function NewsManager() {
   // На какой вкладке языка ошибка (заголовок и текст бывают на RU, KY, EN) — под полем она видна только на ней.
   const [errorLang, setErrorLang] = useState<typeof lang>("ru");
   const saving = useRef(false);
+  // Список тегов (с ключевыми словами — для подсказок); не загрузился — поле тегов просто не показывается.
+  const [tagList, setTagList] = useState<NewsTag[]>([]);
+  useEffect(() => {
+    adminJson<{ rows: NewsTag[] }>("/api/admin/news-tags")
+      .then((data) => setTagList(data.rows))
+      .catch(() => setTagList([]));
+  }, []);
 
   const rows = useMemo(() => store?.news ?? [], [store]);
   const dirty = editing !== null && JSON.stringify(editing) !== original;
@@ -274,11 +336,12 @@ export function NewsManager() {
       return false;
     }
     if (item.status === "published") {
-      // Перевод проверяем по полю — чтобы показать, где именно пусто: «Заголовок» на вкладке KY и т. п.
+      // Язык заполненных переводов проверяем по полю — чтобы показать, где ошибка: «Заголовок» на вкладке KY и т. п.
+      // Пустой перевод — не ошибка (обязателен только русский), об этом подсказка у вкладок языков.
       for (const field of newsFields as FieldKey[]) {
         const gap = incompleteTranslation(item, [field]);
         if (gap) {
-          showErrors({ [field]: `${gap.message} Или сохраните новость как черновик — переводы можно добавить позже.` }, gap.lang);
+          showErrors({ [field]: gap.message }, gap.lang);
           return false;
         }
       }
@@ -300,6 +363,7 @@ export function NewsManager() {
       slug: editing.slug || slugify(editing.title ?? ""),
       issuerSlug: editing.kind === "company" ? editing.issuerSlug ?? "" : "",
       attachments: (editing.attachments ?? []).map((row) => ({ ...row, name: row.name.trim() || "Документ" })),
+      tags: editing.tags ?? [],
     };
     saving.current = true;
     try {
@@ -352,8 +416,8 @@ export function NewsManager() {
       <p className={css.kicker}>CMS · КФБ</p>
       <h1>Новости</h1>
       <p className={css.lead}>
-        Общая новость попадает в ленту биржи. Новость компании видна только на странице этой компании. Черновик можно сохранить на
-        одном русском — переводы на кыргызский и английский нужны перед публикацией.
+        Общая новость попадает в ленту биржи. Новость компании видна только на странице этой компании. Обязателен только русский
+        текст; кыргызский и английский переводы рекомендуем заполнить — без них на этих версиях сайта новость покажется по-русски.
       </p>
       <div className={css.toolbar}>
         <button className={css.primary} type="button" onClick={() => startCreate("exchange")}>
@@ -480,6 +544,12 @@ export function NewsManager() {
                 error={lang === errorLang ? fieldErrors.body : null}
               />
             </div>
+            <TagsField
+              value={editing.tags ?? []}
+              tags={tagList}
+              text={`${editing.title ?? ""} ${editing.excerpt ?? ""} ${editing.body ?? ""}`}
+              onChange={(update) => setEditing((current) => (current ? { ...current, tags: update(current.tags ?? []) } : current))}
+            />
             <AttachmentsField
               value={editing.attachments ?? []}
               onChange={(attachments) => setEditing((current) => (current ? { ...current, attachments } : current))}
@@ -591,6 +661,7 @@ export function NewsManager() {
                   </b>
                   <div>
                     {item.date} · {item.tag}
+                    {item.tags?.length ? ` · ${item.tags.map((slug) => tagList.find((tag) => tag.slug === slug)?.label ?? slug).join(", ")}` : ""}
                     {item.attachments?.length ? ` · документов: ${item.attachments.length}` : ""}
                   </div>
                 </td>
