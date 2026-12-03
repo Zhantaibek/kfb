@@ -17,6 +17,7 @@ import {
 } from "@/lib/kse-live";
 import { chartDate, niceScale } from "@/lib/chart-scale";
 import { Stat } from "./LiveParts";
+import { memberCity, memberMonogram, memberTone, parseMemberContacts, siteHref } from "./member-contacts";
 import ui from "@/app/ui.module.css";
 import css from "./live.module.css";
 
@@ -625,7 +626,7 @@ export function MarketLinks({ current }: { current: string }) {
 
 /* ───── Участники торгов ───── */
 
-export function MembersView({ rows }: { rows: { name: string; details: string; suspended: string }[] }) {
+export function MembersView({ rows }: { rows: { name: string; details: string; suspended: string; logo?: string }[] }) {
   const [query, setQuery] = useState("");
   const [showSuspended, setShowSuspended] = useState(false);
   const q = query.trim().toLowerCase();
@@ -644,15 +645,102 @@ export function MembersView({ rows }: { rows: { name: string; details: string; s
         </button>
       </div>
       <input className={css.filter} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Название, адрес или телефон" />
-      <div className={css.members}>
-        {list.map((row) => (
-          <article className={css.member} key={row.name}>
-            <b>{row.name}</b>
-            {row.details ? <p>{row.details}</p> : null}
-            {row.suspended ? <small>{row.suspended}</small> : null}
-          </article>
-        ))}
-      </div>
+      {/* Список участников: знак, название, город и телефон; по нажатию раскрываются все контакты (открыт один). */}
+      <ul className={css.memberList}>
+        {list.map((row) => {
+          const contacts = parseMemberContacts(row.details);
+          const city = memberCity(contacts.address);
+          const brief = [city ? `г. ${city}` : "", contacts.phones[0]?.value ?? ""].filter(Boolean).join(" · ");
+          return (
+            <li key={row.name}>
+              <details name="members" className={css.memberItem}>
+                <summary>
+                  {row.logo ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- логотип участника из медиатеки (/uploads), размер задан в CSS
+                    <img className={`${css.memberLogo} ${css.memberLogoImg}`} src={row.logo} alt="" loading="lazy" />
+                  ) : (
+                    <span className={css.memberLogo} style={{ background: memberTone(row.name) }} aria-hidden="true">
+                      {memberMonogram(row.name)}
+                    </span>
+                  )}
+                  <span className={css.memberHead}>
+                    <b>{row.name}</b>
+                    <small>{brief || "Контакты"}</small>
+                  </span>
+                  {row.suspended ? <em className={css.memberBadge}>Доступ приостановлен</em> : null}
+                  <i className={css.memberChevron} aria-hidden="true" />
+                </summary>
+                <dl className={css.memberInfo}>
+                  {contacts.address.length ? (
+                    <div>
+                      <dt>Адрес</dt>
+                      <dd>
+                        {contacts.address.map((line) => (
+                          <span key={line}>{line}</span>
+                        ))}
+                      </dd>
+                    </div>
+                  ) : null}
+                  {contacts.phones.length ? (
+                    <div>
+                      <dt>{contacts.phones.length > 1 ? "Телефоны" : "Телефон"}</dt>
+                      <dd>
+                        {contacts.phones.map((phone) => (
+                          <span key={`${phone.value}-${phone.note}`}>
+                            <a href={phone.href}>{phone.value}</a>
+                            {phone.note ? <small> · {phone.note}</small> : null}
+                          </span>
+                        ))}
+                      </dd>
+                    </div>
+                  ) : null}
+                  {contacts.emails.length ? (
+                    <div>
+                      <dt>E-mail</dt>
+                      <dd>
+                        {contacts.emails.map((email) => (
+                          <a key={email} href={`mailto:${email}`}>
+                            {email}
+                          </a>
+                        ))}
+                      </dd>
+                    </div>
+                  ) : null}
+                  {contacts.sites.length ? (
+                    <div>
+                      <dt>Сайт</dt>
+                      <dd>
+                        {contacts.sites.map((site) => (
+                          <a key={site} href={siteHref(site)} target="_blank" rel="noopener noreferrer">
+                            {site.replace(/^https?:\/\//, "")} ↗
+                          </a>
+                        ))}
+                      </dd>
+                    </div>
+                  ) : null}
+                  {contacts.other.length ? (
+                    <div>
+                      <dt>Ещё</dt>
+                      <dd>
+                        {contacts.other.map((line) => (
+                          <span key={line}>{line}</span>
+                        ))}
+                      </dd>
+                    </div>
+                  ) : null}
+                  {row.suspended ? (
+                    <div>
+                      <dt>Статус</dt>
+                      <dd>{row.suspended}</dd>
+                    </div>
+                  ) : null}
+                  {!row.details.trim() && !row.suspended ? <p className={css.empty}>Контакты не указаны.</p> : null}
+                </dl>
+              </details>
+            </li>
+          );
+        })}
+      </ul>
       {!list.length ? <p className={css.empty}>Никого не найдено.</p> : null}
     </section>
   );

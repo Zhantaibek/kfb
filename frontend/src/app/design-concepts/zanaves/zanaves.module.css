@@ -1,0 +1,329 @@
+/* Концепция 84 — «Занавес»: фото на фоне и белый лист со всей главной, наезжающий на него. */
+.page {
+  position: relative;
+  background: transparent;
+}
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+.backdrop img {
+  object-fit: cover;
+}
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(12 38 42 / 0.62) 0%, rgb(12 38 42 / 0.25) 55%, rgb(12 38 42 / 0.05) 100%);
+}
+
+/* Первый экран поверх фото */
+.cover {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-bottom: 88px;
+  color: #fff;
+}
+.cover .siteHeader {
+  min-height: 76px;
+}
+.cover .logo,
+.cover .nav {
+  color: #fff;
+}
+.cover .nav a:hover {
+  color: #c9f1f4;
+}
+.coverBody {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 18px;
+  padding: 40px 0;
+}
+.coverBody h1 {
+  max-width: 760px;
+  font-size: 60px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.coverBody p {
+  max-width: 580px;
+  font-size: 19px;
+  color: rgb(255 255 255 / 0.9);
+}
+.cover .ghostBtn {
+  border-color: rgb(255 255 255 / 0.6);
+  background: transparent;
+  color: #fff !important;
+}
+.cover .ghostBtn:hover {
+  border-color: #fff;
+  background: rgb(255 255 255 / 0.12);
+}
+.day {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.day > div {
+  display: grid;
+  gap: 4px;
+  padding: 18px 22px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.9);
+  color: var(--ink);
+  backdrop-filter: blur(8px);
+}
+.day small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.day b {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+}
+.day .delta {
+  font-size: 14px;
+}
+
+/* Белый лист */
+.sheet {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  width: min(1320px, calc(100% - 32px));
+  margin: 0 auto;
+  border-radius: 32px;
+  background: var(--card);
+  box-shadow: 0 -20px 60px rgb(0 0 0 / 0.18);
+}
+.tape {
+  border-top: 0;
+}
+.sheetBody {
+  display: grid;
+  gap: 72px;
+  padding: 40px 64px 80px;
+}
+
+/* Остальные слайды — карточки с фото */
+.next {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.next a {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.next b {
+  margin-top: 6px;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.next span:not(.photo) {
+  color: var(--ink2);
+  font-size: 15px;
+}
+.next em {
+  color: var(--accent);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 700;
+}
+.next a:hover img {
+  transform: scale(1.04);
+}
+
+/* Блоки листа: заголовок по центру */
+.block {
+  display: grid;
+  gap: 28px;
+}
+.blockHead {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.blockHead small {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.blockHead h2 {
+  font-size: 36px;
+  letter-spacing: -0.02em;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.card {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  padding: 26px 28px;
+  border-radius: 20px;
+  background: #f4f8f8;
+}
+.card h3 {
+  font-size: 18px;
+}
+.cardHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.scroll {
+  overflow-x: auto;
+}
+.card .tabList button {
+  background: var(--card);
+}
+.card .tabList button[aria-selected="true"] {
+  background: var(--accent);
+}
+.value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 50px;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.value .delta {
+  font-size: 16px;
+}
+.bigDot {
+  box-shadow: 0 0 0 4px #f4f8f8;
+}
+.steps {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+.steps li {
+  padding: 24px;
+  border-radius: 20px;
+  background: #f4f8f8;
+}
+.steps small {
+  font-size: 30px;
+  line-height: 1;
+}
+
+/* Конец листа — снова фото, на нём контакты */
+.outro {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-items: end;
+  min-height: 80vh;
+  padding: 120px 0 96px;
+}
+.contact {
+  max-width: 760px;
+  padding: 32px 36px;
+  border-radius: 24px;
+  background: rgb(255 255 255 / 0.94);
+  backdrop-filter: blur(8px);
+}
+.contact .footer {
+  padding: 0;
+}
+.contact .footGrid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.contact .footGrid > div:first-child {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 1080px) {
+  .sheetBody {
+    padding: 32px 32px 64px;
+  }
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .pair,
+  .next {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .coverBody h1 {
+    font-size: 44px;
+  }
+}
+@media (max-width: 720px) {
+  .cover .siteHeader {
+    min-height: 64px;
+  }
+  .coverBody h1 {
+    font-size: 34px;
+  }
+  .coverBody p {
+    font-size: 17px;
+  }
+  .day {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .day > div {
+    padding: 12px 16px;
+  }
+  .day b {
+    font-size: 21px;
+  }
+  .sheet {
+    width: calc(100% - 16px);
+    border-radius: 22px;
+  }
+  .sheetBody {
+    gap: 52px;
+    padding: 24px 16px 48px;
+  }
+  .blockHead h2 {
+    font-size: 27px;
+  }
+  .card {
+    padding: 18px;
+  }
+  .value {
+    font-size: 38px;
+  }
+  .steps,
+  .contact .footGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .contact {
+    padding: 22px 18px;
+  }
+  .outro {
+    min-height: 60vh;
+    padding: 64px 0 88px;
+  }
+}

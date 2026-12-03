@@ -1,0 +1,406 @@
+/* Концепция 88 — «Кварталы»: бумаги биржи — дома одной улицы на фоне гор. */
+.page {
+  --bg: #ffffff;
+  --sky: #e6f4f6;
+  --lit: #ffd978;
+  --dark-window: rgb(255 255 255 / 0.22);
+}
+.top {
+  border-bottom: 1px solid var(--line);
+}
+
+/* Первый экран: небо, горы, улица */
+.hero {
+  padding-top: 48px;
+  background: linear-gradient(180deg, #d3e9fb 0%, #fbe0d4 62%, #fff3ea 88%, #ffffff 100%);
+}
+.heroText {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.kicker {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.heroText h1 {
+  max-width: 820px;
+  font-size: 52px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.lead {
+  max-width: 600px;
+  color: var(--ink2);
+  font-size: 18px;
+}
+.city {
+  position: relative;
+  margin-top: 24px;
+}
+.hills {
+  position: absolute;
+  right: 0;
+  bottom: 18px;
+  left: 0;
+  width: 100%;
+  height: 200px;
+}
+.hills path {
+  fill: #d8ccef;
+}
+.skyline {
+  position: relative;
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  align-items: end;
+  gap: 24px;
+  height: 380px;
+}
+
+/* Табло индекса у дороги */
+.board {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  align-self: end;
+  margin-bottom: 70px;
+  padding: 12px 14px;
+  border: 3px solid var(--deep);
+  border-radius: 10px;
+  background: #fff;
+}
+.board::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 6px;
+  height: 70px;
+  background: var(--deep);
+  transform: translateX(-50%);
+}
+.board small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.board b {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.board .delta {
+  font-size: 12px;
+}
+
+/* Дома */
+.houses {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.houses li {
+  position: relative;
+  flex: 1;
+  height: var(--h);
+  min-width: 0;
+}
+.houses a {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: 6px 6px 0 0;
+  background: var(--tone);
+  transition: transform 0.2s;
+}
+/* Окна: сетка тёмных окон, снизу — горящие на долю --litf от высоты */
+.houses a::before,
+.houses a::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  background: repeating-linear-gradient(90deg, transparent 0 3px, var(--win) 3px 9px, transparent 9px 12px);
+  -webkit-mask: repeating-linear-gradient(0deg, #000 0 8px, transparent 8px 14px);
+  mask: repeating-linear-gradient(0deg, #000 0 8px, transparent 8px 14px);
+}
+.houses a::before {
+  top: 24px;
+  --win: rgb(255 255 255 / 0.2);
+}
+.houses a::after {
+  height: calc((100% - 32px) * var(--litf));
+  --win: #ffd978;
+}
+.houses li[data-tone="0"] {
+  --tone: #2c7e87;
+}
+.houses li[data-tone="1"] {
+  --tone: #3f99a3;
+}
+.houses li[data-tone="2"] {
+  --tone: #1d4f55;
+}
+.houses li[data-tone="3"] {
+  --tone: #57b6c0;
+}
+.houses a:hover,
+.houses a:focus-visible {
+  transform: translateY(-6px);
+}
+.sign {
+  position: absolute;
+  top: 4px;
+  right: 0;
+  left: 0;
+  overflow: hidden;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  z-index: 3;
+  width: max-content;
+  max-width: 220px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.4;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity 0.15s;
+}
+.houses a:hover .tip,
+.houses a:focus-visible .tip {
+  opacity: 1;
+}
+.road {
+  height: 18px;
+  background: #cfd9da linear-gradient(90deg, #fff 0 40px, transparent 40px 80px) 0 50% / 80px 2px repeat-x;
+}
+.legend {
+  padding: 14px 0 28px;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Улица инвестора */
+.lane {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 0 0 0;
+  list-style: none;
+}
+.lane::before {
+  content: "";
+  position: absolute;
+  top: 96px;
+  right: 0;
+  left: 0;
+  height: 10px;
+  border-radius: 5px;
+  background: #dfe7e8 linear-gradient(90deg, #fff 0 24px, transparent 24px 48px) 0 50% / 48px 2px repeat-x;
+}
+.lane li {
+  position: relative;
+  display: grid;
+  gap: 6px;
+}
+.home {
+  position: relative;
+  width: 92px;
+  height: 92px;
+}
+.home::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 6px;
+  width: 80px;
+  height: 36px;
+  background: var(--accent);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.home::after {
+  content: "";
+  position: absolute;
+  top: 36px;
+  left: 14px;
+  width: 64px;
+  height: 56px;
+  background: var(--brand);
+}
+.home i {
+  position: absolute;
+  top: 58px;
+  left: 37px;
+  z-index: 1;
+  width: 18px;
+  height: 34px;
+  border-radius: 9px 9px 0 0;
+  background: #fff;
+}
+.lane small {
+  margin-top: 16px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+.lane b {
+  font-size: 18px;
+}
+.lane span:not(.home) {
+  color: var(--ink2);
+  font-size: 15px;
+}
+.lane a {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+.foot {
+  border-top: 1px solid var(--line);
+  background: #f3f8f8;
+}
+
+@media (max-width: 1080px) {
+  .lane {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 40px;
+  }
+  .lane::before {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .skyline {
+    grid-template-columns: minmax(0, 1fr);
+    height: 320px;
+  }
+  .board {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    margin: 0;
+  }
+  .board::after {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .hero {
+    padding-top: 28px;
+  }
+  .heroText h1 {
+    font-size: 32px;
+  }
+  .skyline {
+    height: 300px;
+  }
+  .houses {
+    gap: 3px;
+  }
+  .sign {
+    font-size: 8px;
+  }
+  .lane {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .houses a,
+  .tip {
+    transition: none;
+  }
+}
+
+/* Расширенная палитра: разноцветные дома */
+.houses li[data-tone="0"] {
+  --tone: #e07a5f;
+}
+.houses li[data-tone="1"] {
+  --tone: #3d7fd1;
+}
+.houses li[data-tone="2"] {
+  --tone: #2c9aa5;
+}
+.houses li[data-tone="3"] {
+  --tone: #8a5cc7;
+}
+.houses li[data-tone="4"] {
+  --tone: #e9a92a;
+}
+.houses li[data-tone="5"] {
+  --tone: #3fa96b;
+}
+.board {
+  border-color: var(--c1);
+}
+.board::after {
+  background: var(--c1);
+}
+.lane li:nth-child(1) .home::before {
+  background: var(--c1);
+}
+.lane li:nth-child(1) .home::after {
+  background: #f4a093;
+}
+.lane li:nth-child(2) .home::before {
+  background: var(--c4);
+}
+.lane li:nth-child(2) .home::after {
+  background: #8db3ea;
+}
+.lane li:nth-child(3) .home::before {
+  background: var(--c5);
+}
+.lane li:nth-child(3) .home::after {
+  background: #bfa6e6;
+}
+.lane li:nth-child(4) .home::before {
+  background: var(--c3);
+}
+.lane li:nth-child(4) .home::after {
+  background: #8fd1aa;
+}
+.lane li:nth-child(1) small {
+  color: var(--c1);
+}
+.lane li:nth-child(2) small {
+  color: var(--c4);
+}
+.lane li:nth-child(3) small {
+  color: var(--c5);
+}
+.lane li:nth-child(4) small {
+  color: var(--c3);
+}
+.foot {
+  background: #fdeee4;
+}

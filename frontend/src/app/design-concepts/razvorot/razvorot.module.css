@@ -1,0 +1,317 @@
+/* Концепция 83 — «Разворот»: слайдер на полэкрана и разделы «зигзагом», как развороты журнала. */
+.page {
+  --bg: #ffffff;
+}
+.top {
+  border-bottom: 1px solid var(--line);
+}
+
+/* Первый экран: фото слева, текст справа */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: min(720px, calc(100vh - 100px));
+  background: #f3f8f8;
+}
+.heroPhoto {
+  position: relative;
+  overflow: hidden;
+  min-height: 360px;
+}
+.heroPhoto img {
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.04);
+  transition:
+    opacity 0.8s,
+    transform 6s ease-out;
+}
+.heroPhoto img[data-on] {
+  opacity: 1;
+  transform: scale(1);
+}
+.heroText {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 18px;
+  padding: 56px max(24px, calc((100vw - 1180px) / 2)) 56px 64px;
+}
+.counter {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+.heroText h1 {
+  max-width: 560px;
+  font-size: 48px;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  animation: kc-rise 0.5s ease-out;
+}
+.heroLead {
+  max-width: 520px;
+  color: var(--ink2);
+  font-size: 18px;
+}
+@keyframes kc-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.slideList {
+  display: grid;
+  width: 100%;
+  max-width: 520px;
+  margin: 18px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+.slideList button {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+.slideList button:hover {
+  color: var(--ink);
+}
+.slideList button[aria-current="true"] {
+  color: var(--deep);
+  font-weight: 700;
+}
+.slideList small {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.slideList i {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--accent);
+  animation: kc-time 7s linear forwards;
+}
+.slideList button[data-paused] i {
+  animation-play-state: paused;
+}
+@keyframes kc-time {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+.urgentRow {
+  padding-top: 24px;
+}
+
+/* Развороты */
+.spread {
+  padding: 72px 0;
+}
+.tint {
+  background: #f3f8f8;
+}
+.spreadGrid {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 56px;
+}
+.flip .spreadGrid {
+  grid-template-columns: minmax(0, 1fr) 300px;
+}
+.flip .side {
+  order: 2;
+}
+.side {
+  position: sticky;
+  top: 24px;
+  display: grid;
+  align-content: start;
+  align-self: start;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 3px solid var(--accent);
+}
+.side small {
+  color: var(--brand);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.side h2 {
+  font-size: 30px;
+}
+.side p {
+  color: var(--ink2);
+}
+.body {
+  display: grid;
+  gap: 28px;
+  min-width: 0;
+}
+.body h3 {
+  margin-bottom: 8px !important;
+  font-size: 18px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 40px;
+}
+.pair > div {
+  min-width: 0;
+}
+.scroll {
+  overflow-x: auto;
+}
+.value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 14px !important;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 52px;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.value .delta {
+  font-size: 16px;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.links a {
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+.links a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.company {
+  display: grid;
+  gap: 4px;
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.companyHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.stepsPair {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 40px;
+}
+.stepsPair .photo {
+  aspect-ratio: 4 / 5;
+  border-radius: 20px;
+}
+.tint .partner {
+  background: var(--card);
+}
+.foot {
+  border-top: 1px solid var(--line);
+  background: #f3f8f8;
+}
+
+@media (max-width: 1080px) {
+  .photoServices,
+  .newsCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .heroPhoto {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+  .heroText {
+    padding: 32px 24px 40px;
+  }
+  .spreadGrid,
+  .flip .spreadGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .flip .side {
+    order: 0;
+  }
+  .side {
+    position: static;
+  }
+  .pair,
+  .stepsPair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stepsPair .photo {
+    aspect-ratio: 16 / 9;
+  }
+}
+@media (max-width: 720px) {
+  .heroText {
+    padding: 28px 16px 32px;
+  }
+  .heroText h1 {
+    font-size: 32px;
+  }
+  .spread {
+    padding: 48px 0;
+  }
+  .side small {
+    font-size: 30px;
+  }
+  .side h2 {
+    font-size: 25px;
+  }
+  .value {
+    font-size: 40px;
+  }
+  .company {
+    padding: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heroPhoto img,
+  .heroText h1,
+  .slideList i {
+    animation: none;
+    transition: none;
+  }
+  .slideList i {
+    width: 100%;
+  }
+}

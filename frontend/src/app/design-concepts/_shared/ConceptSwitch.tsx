@@ -38,6 +38,17 @@ export const concepts = [
   { slug: "ukazatel", n: 73, name: "Указатель" },
   { slug: "kartoteka", n: 74, name: "Картотека" },
   { slug: "hronika", n: 75, name: "Хроника" },
+  { slug: "kratko", n: 76, name: "Кратко" },
+  { slug: "razvorot", n: 83, name: "Разворот" },
+  { slug: "zanaves", n: 84, name: "Занавес" },
+  { slug: "zadachi", n: 85, name: "Задачи" },
+  { slug: "vershiny", n: 86, name: "Вершины" },
+  { slug: "tunduk", n: 87, name: "Тундук" },
+  { slug: "kvartaly", n: 88, name: "Кварталы" },
+  { slug: "skhema", n: 89, name: "Схема" },
+  { slug: "sektory", n: 90, name: "Секторы" },
+  { slug: "otchet", n: 91, name: "Годовой отчёт" },
+  { slug: "rubriki", n: 92, name: "Рубрики" },
 ] as const;
 
 /** Плашка в углу макета: быстро переключиться на соседний вариант или вернуться к каталогу. */

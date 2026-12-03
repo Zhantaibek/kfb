@@ -50,7 +50,6 @@ function requireI18n(fields: string[], properNames: string[] = []) {
     data: { i18n?: { ky?: Record<string, string>; en?: Record<string, string> } } & Record<string, unknown>,
     ctx: z.RefinementCtx,
   ) => {
-    const missing: string[] = [];
     for (const field of fields) {
       if (!isLocaleValueFilled(data[field], field)) continue;
       const skipLangCheck = properNames.includes(field);
@@ -60,28 +59,16 @@ function requireI18n(fields: string[], properNames: string[] = []) {
         ctx.addIssue({ code: "custom", message: ruErr });
         return;
       }
-      for (const [id, label] of [
-        ["ky", "кыргызский"],
-        ["en", "английский"],
-      ] as const) {
+      for (const id of ["ky", "en"] as const) {
         const translated = data.i18n?.[id]?.[field] ?? "";
-        if (!isLocaleValueFilled(translated, field)) {
-          missing.push(label);
-          continue;
-        }
+        // Перевод необязателен: основной язык — русский, без перевода сайт показывает русский текст.
+        if (!isLocaleValueFilled(translated, field)) continue;
         const langErr = skipLangCheck ? null : languageError(translated, id, ru);
         if (langErr) {
           ctx.addIssue({ code: "custom", message: langErr });
           return;
         }
       }
-    }
-    const unique = [...new Set(missing)];
-    if (unique.length) {
-      ctx.addIssue({
-        code: "custom",
-        message: `Нужны все три языка. Заполните ${unique.join(" и ")} текст на вкладках KY и EN.`,
-      });
     }
   };
 }
@@ -129,6 +116,8 @@ export const newsItemSchema = z
     photo: z.string().trim().max(500).default(""),
     issuerSlug: z.string().trim().max(160).default(""),
     attachments: z.array(newsAttachmentSchema).max(20, "Не больше 20 документов в одной новости").default([]),
+    /** Теги из списка «Теги новостей» (slug); несуществующие отбрасываются при сохранении. */
+    tags: z.array(z.string().trim().max(60)).max(5, "Не больше 5 тегов у новости").default([]),
     i18n: i18nSchema,
   })
   // Черновик можно сохранить на одном русском — чтобы не потерять начатый текст;

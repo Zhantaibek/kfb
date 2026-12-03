@@ -330,3 +330,182 @@
 .dialogClose:hover {
   border-color: var(--brand);
 }
+
+/* Участники торгов: список со знаком компании; по нажатию строка раскрывается с контактами. */
+.memberList {
+  display: grid;
+  /* Две колонки; раскрытая карточка растёт вниз, соседняя не растягивается. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 10px 14px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.memberItem {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.memberItem:hover {
+  border-color: color-mix(in srgb, var(--brand) 55%, var(--line));
+}
+.memberItem[open] {
+  border-color: var(--brand);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--brand) 14%, transparent);
+}
+.memberItem summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  list-style: none;
+  cursor: pointer;
+}
+.memberItem summary::-webkit-details-marker {
+  display: none;
+}
+.memberItem summary:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 14px;
+}
+.memberLogo {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.memberHead {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.memberHead b {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.memberHead small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.memberBadge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--down) 12%, transparent);
+  color: var(--down);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.memberChevron {
+  display: block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform 0.2s;
+}
+.memberItem[open] .memberChevron {
+  transform: rotate(-135deg);
+}
+.memberInfo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px 28px;
+  margin: 0;
+  padding: 4px 18px 18px 82px;
+}
+.memberLogoImg {
+  object-fit: contain;
+  padding: 4px;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+.memberInfo > div {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+}
+.memberInfo dt {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.memberInfo dd {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.memberInfo dd a {
+  color: var(--brand-strong, var(--brand));
+  font-weight: 600;
+  text-decoration: none;
+}
+.memberInfo dd a:hover {
+  text-decoration: underline;
+}
+.memberInfo dd small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (max-width: 1100px) {
+  .memberInfo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 820px) {
+  .memberList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 720px) {
+  .memberItem summary {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+  .memberBadge {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .memberLogo {
+    width: 40px;
+    height: 40px;
+    font-size: 15px;
+  }
+  .memberInfo {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 4px 14px 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .memberItem,
+  .memberChevron {
+    transition: none;
+  }
+}

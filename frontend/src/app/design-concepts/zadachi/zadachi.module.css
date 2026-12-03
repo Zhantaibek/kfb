@@ -1,0 +1,368 @@
+/* Концепция 85 — «Задачи»: первый экран из задач посетителя с фото, ниже вся главная. */
+.page {
+  --bg: #ffffff;
+}
+.top {
+  border-bottom: 1px solid var(--line);
+}
+
+/* Первый экран */
+.hero {
+  padding: 48px 0 64px;
+  background: linear-gradient(180deg, #eaf5f6 0%, #f6fafa 70%, #ffffff 100%);
+}
+.heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: 48px;
+}
+.heroText {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+.kicker {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.heroText h1 {
+  font-size: 56px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.heroText > p:not(.kicker) {
+  max-width: 520px;
+  color: var(--ink2);
+  font-size: 18px;
+}
+.heroPhoto {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: 28px;
+  box-shadow: 0 24px 60px rgb(29 79 85 / 0.18);
+}
+.heroPhoto img {
+  object-fit: cover;
+}
+.badge {
+  position: absolute;
+  bottom: 18px;
+  left: 18px;
+  display: grid;
+  gap: 2px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.94);
+  backdrop-filter: blur(6px);
+}
+.badge small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.badge b {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+.badge .delta {
+  font-size: 13px;
+}
+
+/* Плитки задач */
+.tasks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 40px !important;
+  padding: 0;
+  list-style: none;
+}
+.tasks a {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: 20px;
+  background: var(--deep);
+  color: #fff !important;
+}
+.tasks img {
+  object-fit: cover;
+  transition: transform 0.4s;
+}
+.tasks a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(10 34 38 / 0) 35%, rgb(10 34 38 / 0.78) 100%);
+}
+.tasks a:hover img {
+  transform: scale(1.05);
+}
+.tasks span {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 2px;
+  padding: 18px 20px;
+}
+.tasks b {
+  font-size: 19px;
+  line-height: 1.25;
+}
+.tasks small {
+  color: rgb(255 255 255 / 0.85);
+  font-size: 13px;
+}
+
+/* Остальная главная */
+.sections {
+  display: grid;
+  gap: 80px;
+  padding: 24px 0 88px;
+}
+.section {
+  display: grid;
+  gap: 20px;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+.head h2,
+.split h2 {
+  font-size: 34px;
+  letter-spacing: -0.02em;
+}
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 20px;
+}
+.card {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  padding: 26px 28px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+}
+.card h3 {
+  font-size: 18px;
+}
+.cardHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 8px !important;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 50px;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.value .delta {
+  font-size: 16px;
+}
+.wide .tabs {
+  gap: 16px;
+}
+.wide .tabPanel .tabs .tabList button {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+/* Новости: три карточки и колонка компаний */
+.newsGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+  gap: 24px;
+}
+.newsGrid .newsCards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.newsGrid .newsCards li:first-child {
+  grid-column: 1 / -1;
+}
+.newsGrid .newsCards li:first-child a {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  column-gap: 24px;
+}
+.newsGrid .newsCards li:first-child .photo {
+  grid-row: 1 / 4;
+}
+.newsGrid .newsCards li:first-child small {
+  margin-top: 0;
+}
+.newsGrid .newsCards li:first-child b {
+  font-size: 24px;
+}
+
+/* Шаги на линии */
+.steps {
+  position: relative;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+}
+.steps::before {
+  content: "";
+  position: absolute;
+  top: 21px;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--soft);
+}
+.steps li {
+  position: relative;
+}
+.steps small {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 15px;
+}
+
+/* Услуги: текст слева, список справа */
+.split {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: 48px;
+  padding: 40px;
+  border-radius: 28px;
+  background: #f3f8f8;
+}
+.split > div:first-child {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+.text {
+  color: var(--ink2);
+}
+.services {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 28px;
+}
+.services li:nth-last-child(2) a {
+  border-bottom: 0;
+}
+.foot {
+  border-top: 1px solid var(--line);
+  background: #f3f8f8;
+}
+
+@media (max-width: 1080px) {
+  .tasks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .newsGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  .heroGrid,
+  .pair,
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .heroText h1 {
+    font-size: 42px;
+  }
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .steps::before {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .hero {
+    padding: 28px 0 44px;
+  }
+  .heroText h1 {
+    font-size: 34px;
+  }
+  .tasks {
+    gap: 10px;
+    margin-top: 28px !important;
+  }
+  .tasks a {
+    aspect-ratio: 1;
+    border-radius: 16px;
+  }
+  .tasks span {
+    padding: 12px;
+  }
+  .tasks b {
+    font-size: 15px;
+  }
+  .tasks small {
+    display: none;
+  }
+  .sections {
+    gap: 56px;
+  }
+  .head h2,
+  .split h2 {
+    font-size: 26px;
+  }
+  .card {
+    padding: 18px;
+  }
+  .value {
+    font-size: 38px;
+  }
+  .newsGrid .newsCards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .newsGrid .newsCards li:first-child a {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .newsGrid .newsCards li:first-child .photo {
+    grid-row: auto;
+  }
+  .newsGrid .newsCards li:first-child b {
+    font-size: 19px;
+  }
+  .steps,
+  .services {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .services li:nth-last-child(2) a {
+    border-bottom: 1px solid var(--line);
+  }
+  .split {
+    padding: 24px 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tasks img {
+    transition: none;
+  }
+}

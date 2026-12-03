@@ -1,6 +1,6 @@
 "use client";
 
-import { contentLanguages, hasLocale, type ContentLang } from "@/lib/cms/locale";
+import { contentLanguages, hasLocale, langNames, missingTranslations, type ContentLang } from "@/lib/cms/locale";
 import type { CmsI18n } from "@/lib/cms/types";
 import css from "@/app/admin/admin.module.css";
 
@@ -17,6 +17,8 @@ export function LocaleTabs({
   fields: string[];
   item?: object | null;
 }) {
+  // Подсказка про переводы — только когда есть русский текст, который можно перевести.
+  const missing = item ? missingTranslations({ ...(item as object), i18n } as { i18n?: CmsI18n }, fields) : [];
   return (
     <div className={css.localeBar}>
       <div className={css.localeTabs} role="tablist" aria-label="Язык текста">
@@ -43,6 +45,12 @@ export function LocaleTabs({
             ? "Пишите по-кыргызски кириллицей. Русский текст сюда не подходит."
             : "Write in English using the Latin alphabet. Cyrillic is not allowed here."}
       </p>
+      {missing.length ? (
+        <p className={css.localeRecommend} role="note">
+          Рекомендуем заполнить {missing.map((code) => `${langNames[code]} (${code.toUpperCase()})`).join(" и ")} перевод. Это необязательно — без перевода
+          на {missing.length > 1 ? "этих версиях" : "этой версии"} сайта будет показан русский текст.
+        </p>
+      ) : null}
     </div>
   );
 }

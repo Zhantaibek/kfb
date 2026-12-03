@@ -33,10 +33,14 @@ test("форматирование редактора сохраняется: ц
   for (const part of ["<blockquote>", "<ul>", "text-align:center", "<s>", "<hr />"]) assert.ok(out.includes(part), `нет ${part}: ${out}`);
 });
 
-test("черновик сохраняется без перевода, публикация требует переводы", () => {
+test("перевод KY/EN необязателен: и черновик, и публикация сохраняются на одном русском", () => {
   assert.equal(newsItemSchema.safeParse({ ...base, status: "draft" }).success, true);
-  const published = newsItemSchema.safeParse({ ...base, status: "published" });
-  assert.equal(published.success, false);
+  assert.equal(newsItemSchema.safeParse({ ...base, status: "published" }).success, true);
+});
+
+test("заполненный перевод проверяется на язык: кириллица на вкладке EN не проходит", () => {
+  const wrong = newsItemSchema.safeParse({ ...base, status: "published", i18n: { en: { title: "Новость биржи" } } });
+  assert.equal(wrong.success, false);
 });
 
 test("пустой текст нельзя опубликовать, черновик — можно", () => {

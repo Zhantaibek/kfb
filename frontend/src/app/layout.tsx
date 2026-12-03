@@ -4,7 +4,7 @@ import { loadMarketData } from "@/lib/market-data";
 import { SiteChrome } from "@/components/SiteChrome";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { Manrope, Montserrat, Unbounded } from "next/font/google";
+import { Manrope, Montserrat, Nunito_Sans, Unbounded } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 
@@ -26,6 +26,17 @@ const brand = Montserrat({
   variable: "--font-brand",
   display: "swap",
 });
+
+/**
+ * Шрифт сайта — Avenir. Он платный и есть только на Mac/iPhone (там берётся системный), поэтому для Windows и
+ * Android подставляется Nunito Sans — ближайший к нему бесплатный шрифт. Чуть жирнее обычного: текст 500,
+ * заголовки 800. Макеты /design-concepts (метка data-original-fonts) остаются на Manrope и Unbounded.
+ */
+const avenirFallback = Nunito_Sans({ subsets: ["latin", "cyrillic"], weight: ["400", "500", "600", "700", "800", "900"], display: "swap" });
+const avenir = `"Avenir Next", Avenir, ${avenirFallback.style.fontFamily}, system-ui, sans-serif`;
+const siteFontCss = `html:not(:has([data-original-fonts])){--font-sans:${avenir};--font-display:${avenir};}
+html:not(:has([data-original-fonts])) body{font-weight:500;}
+html:not(:has([data-original-fonts])) :is(h1,h2,h3){font-weight:800;}`;
 
 const baseMetadata: Metadata = {
   metadataBase: new URL("https://kse.kg"),
@@ -93,6 +104,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {/* Обычный inline-скрипт, а не next/script: beforeInteractive в App Router ставится в очередь и выполняется
             только после загрузки JS — до этого на миг была видна заставка (тёмный фон) и тема по умолчанию. */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <style>{siteFontCss}</style>
       </head>
       <body>
         <AppProviders>

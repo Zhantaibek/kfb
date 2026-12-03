@@ -1,0 +1,342 @@
+/* Концепция 90 — «Секторы»: у каждой секции рынка свой деловой цвет через всю страницу. */
+.page {
+  --bg: #f6f7f9;
+  --navy: #1f3a5f;
+  --plum: #5b4a7a;
+  --ochre: #a8741a;
+  --olive: #4f6b45;
+  --wine: #8c2f39;
+  --tealx: #2c7e87;
+  --slate: #4a5568;
+  --accent: #1f3a5f;
+  --deep: #152a45;
+}
+.top {
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+.page [data-s="stock"] {
+  --s: var(--navy);
+}
+.page [data-s="bond"] {
+  --s: var(--plum);
+}
+.page [data-s="gcb"] {
+  --s: var(--ochre);
+}
+.page [data-s="metal"] {
+  --s: var(--olive);
+}
+.page [data-tone="navy"] {
+  --s: var(--navy);
+}
+.page [data-tone="teal"] {
+  --s: var(--tealx);
+}
+.page [data-tone="ochre"] {
+  --s: var(--ochre);
+}
+.page [data-tone="wine"] {
+  --s: var(--wine);
+}
+
+/* Разделы шапки — тонкая цветная черта под каждым */
+.nav a {
+  padding-bottom: 3px;
+  border-bottom: 2px solid transparent;
+}
+.nav a:nth-child(1) {
+  border-color: var(--slate);
+}
+.nav a:nth-child(2) {
+  border-color: var(--navy);
+}
+.nav a:nth-child(3) {
+  border-color: var(--tealx);
+}
+.nav a:nth-child(4) {
+  border-color: var(--wine);
+}
+.nav a:nth-child(5) {
+  border-color: var(--olive);
+}
+.nav a:nth-child(6) {
+  border-color: var(--ochre);
+}
+.nav a:nth-child(7) {
+  border-color: var(--plum);
+}
+
+/* Первый экран */
+.hero {
+  padding: 48px 0 40px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 48px;
+}
+.heroText {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+.kicker {
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.heroText h1 {
+  font-size: 48px;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.lead {
+  color: var(--ink2);
+  font-size: 18px;
+}
+.btn {
+  background: var(--navy);
+}
+.btn:hover {
+  background: var(--deep);
+}
+.indexCard {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 26px 28px;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--navy);
+  border-radius: 4px;
+  background: #fff;
+}
+.value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 46px;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.value .delta {
+  font-size: 15px;
+}
+.bigLine {
+  stroke: var(--navy);
+}
+.bigChartPlot svg stop {
+  stop-color: var(--navy);
+}
+.switcher button[aria-pressed="true"] {
+  background: #e7ecf3;
+  color: var(--navy);
+}
+
+/* Четыре секции рынка */
+.sectorRow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.sector {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+  transition: border-color 0.15s;
+}
+.sector:hover {
+  border-color: var(--s);
+}
+.sectorHead {
+  padding: 12px 18px;
+  background: var(--s);
+  color: #fff;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 19px;
+  font-weight: 600;
+}
+.sectorBody {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 16px 18px 6px;
+  color: var(--ink2);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.sectorBody b {
+  color: var(--ink);
+  font-size: 16px;
+}
+.sectorLeader b {
+  color: var(--s);
+}
+.sectorMore {
+  padding: 10px 18px 16px;
+  color: var(--s);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Котировки */
+.tableCard {
+  overflow-x: auto;
+  padding: 8px 24px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+}
+.mark {
+  display: inline-block;
+  width: 4px;
+  height: 16px;
+  margin-right: 10px;
+  vertical-align: -2px;
+  background: var(--s);
+}
+.chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--s);
+  border-radius: 3px;
+  color: var(--s);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Карточки с цветной кромкой */
+.card {
+  border-radius: 4px;
+  border-top: 4px solid var(--s, var(--navy));
+}
+.sub {
+  margin-top: 14px !important;
+}
+.leaders i {
+  background: linear-gradient(90deg, var(--s) var(--w), #e8edf3 var(--w));
+}
+.newsCols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.photo {
+  border-radius: 4px;
+}
+.slides3 em,
+.more,
+.steps a {
+  color: var(--navy) !important;
+}
+.steps {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+}
+.steps li {
+  padding: 22px;
+  border-right: 1px solid var(--line);
+}
+.steps li:last-child {
+  border-right: 0;
+}
+.steps li:nth-child(1) small {
+  color: var(--navy);
+}
+.steps li:nth-child(2) small {
+  color: var(--tealx);
+}
+.steps li:nth-child(3) small {
+  color: var(--ochre);
+}
+.steps li:nth-child(4) small {
+  color: var(--wine);
+}
+.services {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 32px;
+}
+.services li:nth-child(3n + 1) b {
+  color: var(--navy);
+}
+.services li:nth-child(3n + 2) b {
+  color: var(--wine);
+}
+.services li:nth-child(3n + 3) b {
+  color: var(--olive);
+}
+.partner {
+  border-radius: 4px;
+}
+.foot {
+  border-top: 4px solid var(--navy);
+  background: #fff;
+}
+
+@media (max-width: 1080px) {
+  .sectorRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .steps li:nth-child(2) {
+    border-right: 0;
+  }
+  .steps li:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--line);
+  }
+}
+@media (max-width: 900px) {
+  .heroGrid,
+  .newsCols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .services {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 720px) {
+  .hero {
+    padding: 28px 0;
+  }
+  .heroText h1 {
+    font-size: 32px;
+  }
+  .value {
+    font-size: 36px;
+  }
+  .sectorRow,
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .steps li {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .tableCard {
+    padding: 4px 12px;
+  }
+}
+
+/* Узкая карточка аукционов: дата и статус — отдельными строками, номер и объём не налезают */
+.trio .auctions li {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.trio .auctions time,
+.trio .auctions em {
+  grid-column: 1 / -1;
+}

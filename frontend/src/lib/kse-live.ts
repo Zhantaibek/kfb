@@ -89,7 +89,7 @@ export type DepositAuctions = {
   }[];
 };
 export type MembersRating = { year: number; head: string[]; rows: Cell[][] };
-export type Members = { rows: { name: string; details: string; suspended: string }[] };
+export type Members = { rows: { name: string; details: string; suspended: string; logo?: string }[] };
 
 const numberFormat = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 });
 
