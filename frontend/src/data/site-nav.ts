@@ -3,6 +3,8 @@ import { EDU_URL } from "@/lib/edu";
 export type SiteLink = {
   href: string;
   label: string;
+  /** Короткое название для строки навигации шапки (полное — label, в подсказке и бургер-меню). */
+  short?: string;
   children?: SiteLink[];
 };
 

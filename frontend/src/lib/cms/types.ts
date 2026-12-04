@@ -228,6 +228,10 @@ export type CmsIssuer = {
   price: string;
   /** Статус профиля, как на oi.kse.kg: «Активен» и т.п. */
   status: string;
+  /** Логотип (/uploads/issuers/…); пусто — плашка с первой буквой названия. */
+  logo?: string;
+  /** Официальный сайт компании. */
+  website?: string;
   order: number;
   updatedAt: string;
 };
@@ -293,6 +297,8 @@ export type IssuerData = {
 export type CmsMenuItem = {
   id: string;
   label: string;
+  /** Короткое название для строки навигации шапки (пусто — label). Перевод — i18n.ky/en.shortLabel. */
+  shortLabel?: string;
   href: string;
   group: string;
   order: number;

@@ -6,7 +6,7 @@ import { ConceptSwitch } from "../_shared/ConceptSwitch";
 import { FullChart } from "../_shared/FullChart";
 import { Delta, Feed, Leaders, Partners, QuotesTable } from "../_shared/FullBlocks";
 import { Auctions, Footer, NewsCards, Services, SiteHeader, Steps, Tape, Urgent } from "../_shared/HomeBits";
-import { SlidesRow } from "../_shared/HomeSections";
+import { IndustryStrip, SlidesRow } from "../_shared/HomeSections";
 import { heroSlides, loadFullHome } from "../_shared/full-home";
 import { num, pct } from "../_shared/data";
 import { mergeCss } from "../_shared/merge-css";
@@ -194,6 +194,10 @@ export default async function OtchetConcept() {
                 <div className={css.scroll}>
                   <QuotesTable f={f} css={css} limit={8} />
                 </div>
+              </div>
+              {/* Фото отраслей — как иллюстрации в годовом отчёте. */}
+              <div style={{ marginTop: 48 }}>
+                <IndustryStrip css={css} id="otchet-industry" title="Эмитенты по отраслям" />
               </div>
             </Chapter>
 

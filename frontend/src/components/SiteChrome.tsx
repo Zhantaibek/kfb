@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import ui from "@/app/ui.module.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteSplash } from "@/components/SiteSplash";
+import { AccessibilityTools } from "@/components/AccessibilityPanel";
 import { TickerTape } from "@/components/TickerTape";
 import { SiteNavProvider } from "@/lib/cms/use-site-nav";
 import { useTr } from "@/lib/use-tr";
@@ -126,6 +127,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
           {children}
         </div>
         <SiteFooter />
+        <AccessibilityTools />
       </div>
     </SiteNavProvider>
   );

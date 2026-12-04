@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Manrope, Montserrat, Nunito_Sans, Unbounded } from "next/font/google";
 import type { ReactNode } from "react";
+import { a11yScript } from "@/lib/a11y-settings";
 import "./globals.css";
 
 const sans = Manrope({
@@ -103,7 +104,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <head>
         {/* Обычный inline-скрипт, а не next/script: beforeInteractive в App Router ставится в очередь и выполняется
             только после загрузки JS — до этого на миг была видна заставка (тёмный фон) и тема по умолчанию. */}
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript + a11yScript }} />
         <style>{siteFontCss}</style>
       </head>
       <body>

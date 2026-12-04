@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { HeaderSearch } from "@/components/HeaderSearch";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { AccessibilityPanel } from "@/components/AccessibilityPanel";
 import { Logo } from "@/components/Logo";
 import { useApp } from "@/components/AppProviders";
 import { languages } from "@/lib/i18n";
@@ -25,6 +26,7 @@ function AppLink({
   onClick,
   role,
   active,
+  title,
 }: {
   href: string;
   children: React.ReactNode;
@@ -32,17 +34,18 @@ function AppLink({
   onClick?: () => void;
   role?: string;
   active?: boolean;
+  title?: string;
 }) {
   const on = active ? "true" : undefined;
   if (isExternalHref(href)) {
     return (
-      <a href={href} className={className} onClick={onClick} role={role} data-on={on} target="_blank" rel="noopener noreferrer">
+      <a href={href} className={className} onClick={onClick} role={role} data-on={on} title={title} target="_blank" rel="noopener noreferrer">
         {children}
       </a>
     );
   }
   return (
-    <Link href={href} className={className} onClick={onClick} role={role} data-on={on}>
+    <Link href={href} className={className} onClick={onClick} role={role} data-on={on} title={title}>
       {children}
     </Link>
   );
@@ -105,6 +108,34 @@ function navOn(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/**
+ * Шапка подбирает плотность под своё место: если строка разделов налезает на логотип или кнопки,
+ * по шагам включаются более компактные варианты (плотнее отступы → знак вместо полного логотипа → оба;
+ * шрифт не уменьшается),
+ * в крайнем случае строка разделов скрывается — они всегда есть в бургере. Так помещается на любом
+ * языке и ширине, без подбора брейкпоинтов под длину названий.
+ */
+const FIT_LEVELS = ["", "tight", "mark", "mark tight", "hidden"] as const;
+const FIT_GAP = 20;
+
+function fitHeader(header: HTMLElement) {
+  const brand = header.querySelector<HTMLElement>(`.${ui.brand}`);
+  const nav = header.querySelector<HTMLElement>(`.${ui.nav}`);
+  const actions = header.querySelector<HTMLElement>(`.${ui.headerActions}`);
+  if (!brand || !nav || !actions) return;
+  for (const level of FIT_LEVELS) {
+    if (level) header.setAttribute("data-fit", level);
+    else header.removeAttribute("data-fit");
+    const navBox = nav.getBoundingClientRect();
+    if (!navBox.width) return; // строка разделов скрыта стилями (телефоны, планшеты)
+    const fits =
+      navBox.left >= brand.getBoundingClientRect().right + FIT_GAP &&
+      navBox.right <= actions.getBoundingClientRect().left - FIT_GAP &&
+      nav.scrollWidth <= Math.ceil(navBox.width) + 1;
+    if (fits) return;
+  }
+}
+
 function translateNav(items: SiteLink[], translate: (text: string) => string): SiteLink[] {
   return items.map((item) => ({
     ...item,
@@ -158,6 +189,28 @@ export function SiteHeader() {
     else closeMenuAnimated();
   }
 
+  const headerRef = useRef<HTMLElement>(null);
+  const navKey = primary.map((item) => item.short || item.label).join("|");
+
+  // Плотность шапки — по фактической ширине (окно, язык, загрузка шрифтов, пункты меню из БД).
+  useLayoutEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    let frame = 0;
+    const run = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => fitHeader(header));
+    };
+    fitHeader(header);
+    const observer = new ResizeObserver(run);
+    observer.observe(header);
+    void document.fonts?.ready.then(run);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [lang, navKey, adminUser]);
+
   // Переход на другую страницу пересоздаёт меню без события toggle — снимаем блокировку прокрутки сами.
   useEffect(() => () => lockPageScroll(false), [pathname]);
 
@@ -166,7 +219,7 @@ export function SiteHeader() {
   }, [pathname]);
 
   return (
-    <header className={ui.header}>
+    <header className={ui.header} ref={headerRef}>
       <Link className={ui.brand} href="/" aria-label={tr("Кыргызская фондовая биржа — главная")}>
         <Logo variant="lockup" className={ui.logoLockup} priority />
         <Logo className={ui.logoMarkMobile} priority />
@@ -174,13 +227,16 @@ export function SiteHeader() {
 
       <nav className={ui.nav} aria-label={tr("Основная навигация")}>
         {primary.map((item) => {
-          const text = tr(item.label);
+          // В строке шапки — короткое название (если задано в админке), полное — во всплывающей подсказке.
+          const full = tr(item.label);
+          const text = item.short ? tr(item.short) : full;
           return (
             <AppLink
               key={item.href + item.label}
               className={ui.navLink}
               href={item.href}
               active={navOn(pathname, item.href)}
+              title={text !== full ? full : undefined}
             >
               {text}
             </AppLink>
@@ -209,6 +265,8 @@ export function SiteHeader() {
         </details>
 
         <HeaderSearch />
+
+        <AccessibilityPanel />
 
         <ThemeToggle />
 

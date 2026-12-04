@@ -123,6 +123,8 @@ export function toCmsIssuer(row: Issuer): CmsIssuer {
     count: row.count,
     price: row.price,
     status: row.status,
+    logo: row.logo,
+    website: row.website,
     order: row.sortOrder,
     updatedAt: iso(row.updatedAt),
   };
@@ -193,6 +195,7 @@ export function toCmsMenuItem(row: MenuItem): CmsMenuItem {
   return {
     id: row.id,
     label: row.label,
+    shortLabel: row.shortLabel,
     href: row.href,
     group: row.menuGroup,
     order: row.sortOrder,

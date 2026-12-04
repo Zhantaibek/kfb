@@ -1734,15 +1734,8 @@ a.cabinetBtn {
   }
 }
 
+/* Полный логотип или знак — решает SiteHeader (fitHeader) по фактическому месту. */
 @media (min-width: 1280px) and (max-width: 1759px) {
-  .logoLockup {
-    display: none;
-  }
-
-  .header .logoMarkMobile {
-    display: block;
-  }
-
   .headerActions {
     gap: 4px;
   }
@@ -2112,15 +2105,38 @@ a.cabinetBtn {
   outline: none;
 }
 
-/* Кыргызские и английские названия длиннее: на узких ноутбуках строка не влезает — разделы остаются в бургере. */
-@media (min-width: 1280px) and (max-width: 1339px) {
-  :global(html[lang="ky"]) .nav {
+/* Плотность шапки подбирает SiteHeader (fitHeader) по фактическому месту: data-fit на <header>. */
+@media (min-width: 1280px) {
+  /* Шрифт разделов не мельчим (читаемость) — один размер на всех ширинах; место экономим отступами и логотипом. */
+  .nav .navLink {
+    font-size: 14.5px;
+  }
+
+  .header[data-fit~="tight"] .nav .navLink {
+    padding: 0 5px;
+  }
+
+  .header[data-fit~="tight"] .headerActions {
+    gap: 2px;
+  }
+
+  .header[data-fit~="mark"] .logoLockup {
     display: none;
   }
-}
 
-@media (min-width: 1280px) and (max-width: 1409px) {
-  :global(html[lang="en"]) .nav {
+  .header[data-fit~="mark"] .logoMarkMobile {
+    display: block;
+  }
+
+  .header[data-fit="hidden"] .logoLockup {
+    display: none;
+  }
+
+  .header[data-fit="hidden"] .logoMarkMobile {
+    display: block;
+  }
+
+  .header[data-fit="hidden"] .nav {
     display: none;
   }
 }

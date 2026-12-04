@@ -170,6 +170,7 @@ export const pageItemSchema = z
 export const menuItemSchema = z
   .object({
     label: z.string({ error: "Укажите название" }).trim().min(1, "Укажите название").max(120),
+    shortLabel: z.string().trim().max(40, "Короткое название — до 40 символов").default(""),
     href: linkUrl(300).min(1, "Укажите ссылку"),
     group: z.string({ error: "Укажите группу" }).trim().min(1, "Укажите группу").max(80),
     order: z.coerce.number().int().min(0).max(10_000).default(0),
@@ -369,6 +370,8 @@ export const issuerItemSchema = z.object({
   count: plain(100),
   price: plain(100),
   status: plain(80),
+  logo: linkUrl(500, "Логотип: загрузите файл или укажите адрес https://…").default(""),
+  website: linkUrl(300, "Сайт: адрес вида https://…").default(""),
   order: z.coerce.number().int().min(0).max(100_000).default(0),
 });
 

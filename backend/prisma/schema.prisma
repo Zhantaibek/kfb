@@ -146,6 +146,8 @@ model Page {
 model MenuItem {
   id        String     @id
   label     String
+  /// Короткое название для строки навигации шапки; пусто — показывается label.
+  shortLabel String    @default("") @map("short_label")
   href      String
   menuGroup String     @map("group")
   sortOrder Int        @map("order")
@@ -262,6 +264,9 @@ model Issuer {
   count            String            @default("")
   price            String            @default("")
   status           String            @default("")
+  /// Логотип (/uploads/…; пусто — на сайте плашка с первой буквой) и официальный сайт.
+  logo             String            @default("")
+  website          String            @default("")
   /// Поля из старой базы (brep_companies): сфера, аудитор, число выпусков.
   sphere           String            @default("")
   auditor          String            @default("")

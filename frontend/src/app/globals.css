@@ -287,3 +287,87 @@ html.js-reveal [data-reveal].is-visible [data-reveal-item] {
 .skip-link:focus-visible {
   transform: none;
 }
+
+/* ── Режим для слабовидящих (панель — components/AccessibilityPanel.tsx, настройки — lib/a11y-settings.ts).
+   Только на страницах сайта (:has(#content)): админка и макеты дизайна не меняются. ── */
+
+/* Размер текста: zoom содержимого и подвала (размеры шрифтов на сайте в px, поэтому rem не подходит).
+   Шапка остаётся прежней, чтобы меню и кнопки не съезжали. */
+html[data-a11y-zoom] #content,
+html[data-a11y-zoom] #contacts {
+  zoom: var(--a11y-zoom, 1);
+}
+
+/* Высокий контраст: чёрный текст на белом (в тёмной теме — белый на чёрном), рамки и ссылки — отчётливые. */
+html[data-a11y-contrast]:has(#content) {
+  --ink: #000;
+  --ink-muted: #1a1a1a;
+  --line: #000;
+  --bg: #fff;
+  --surface: #fff;
+  --header-bg: #fff;
+  --pill-track: #e6e6e6;
+  --brand-text: #00474f;
+  --brand-strong: #00474f;
+  --brand-deep: #00353b;
+  --brand-soft: #d9f0f2;
+  --card-border: #000;
+  --shadow: none;
+  --glow: none;
+}
+
+html[data-a11y-contrast][data-theme="dark"]:has(#content) {
+  --ink: #fff;
+  --ink-muted: #f0f0f0;
+  --line: #fff;
+  --bg: #000;
+  --surface: #000;
+  --header-bg: #000;
+  --pill-track: #222;
+  --brand-text: #9ff0f7;
+  --brand-strong: #9ff0f7;
+  --brand-deep: #fff;
+  --brand-soft: #0b3338;
+  --card-border: #fff;
+}
+
+html[data-a11y-contrast]:has(#content) #content :is(p, li, td, th, dd, small, span, time) {
+  color: var(--ink);
+}
+
+/* Ссылки внутри текста — с подчёркиванием (кнопки, теги и карточки — без). */
+html[data-a11y-contrast]:has(#content) #content :is(p, dd, td, blockquote) a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+html[data-a11y-contrast]:has(#content) :focus-visible {
+  outline: 3px solid var(--ink) !important;
+  outline-offset: 3px;
+}
+
+/* Ч/б и инверсия — фильтром на <html> (у корня фильтр не ломает position: fixed). */
+html[data-a11y-gray]:has(#content) {
+  filter: grayscale(1);
+}
+
+html[data-a11y-invert]:has(#content) {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+html[data-a11y-gray][data-a11y-invert]:has(#content) {
+  filter: grayscale(1) invert(1);
+}
+
+/* Фото и видео при инверсии — обратно в обычные цвета. */
+html[data-a11y-invert]:has(#content) :is(img, video, iframe, canvas) {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* Абзац, который сейчас читается вслух. */
+[data-a11y-reading] {
+  outline: 3px solid var(--brand);
+  outline-offset: 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--brand) 12%, transparent);
+}

@@ -82,7 +82,12 @@ function useSiteNavState(): SiteNavValue {
     // Учебный центр — отдельный проект: его старые адреса в меню ведут на его собственный адрес.
     const localizedMenu = menu
       .filter((item) => !LEGACY_EDU_ITEMS.has(item.id))
-      .map((item) => ({ ...applyLocale(item, lang, ["label"]), href: eduHref(item.href) }));
+      .map((item) => ({
+        ...applyLocale(item, lang, ["label"]),
+        // Короткое название — только на своём языке: без перевода в шапке будет полное переведённое, а не русское короткое.
+        shortLabel: lang === "ru" ? item.shortLabel : item.i18n?.[lang]?.shortLabel,
+        href: eduHref(item.href),
+      }));
     const tree = menuToSiteNav(localizedMenu);
     // Свои колонки футера из админки; пока их нет — первые группы бургер-меню, как раньше.
     const ownFooter = menuToFooterNav(localizedMenu);

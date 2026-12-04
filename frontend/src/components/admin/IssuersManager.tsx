@@ -11,6 +11,7 @@ import {
   type ListingCategoryId,
 } from "@/lib/cms/types";
 import { DocumentViewer } from "@/components/admin/DocumentViewer";
+import { CmsImage } from "@/components/CmsImage";
 import css from "@/app/admin/admin.module.css";
 
 type Tab = "issuers" | "listing";
@@ -31,6 +32,8 @@ const emptyIssuer: Omit<CmsIssuer, "id" | "updatedAt"> = {
   count: "",
   price: "",
   status: "Активен",
+  logo: "",
+  website: "",
   order: 1,
 };
 
@@ -328,6 +331,44 @@ export function IssuersManager() {
                 <TextField label="Количество ценных бумаг" value={issuer.count ?? ""} placeholder="20 400 шт." onChange={(count) => setIssuer({ ...issuer, count })} />
                 <TextField label="Цена размещения" value={issuer.price ?? ""} placeholder="2 000 сом" onChange={(price) => setIssuer({ ...issuer, price })} />
                 <TextField
+                  label="Официальный сайт"
+                  value={issuer.website ?? ""}
+                  placeholder="https://company.kg/"
+                  onChange={(website) => setIssuer({ ...issuer, website })}
+                />
+                <div className={`${css.field} ${css.wide}`}>
+                  <span>Логотип — в карточке на странице «Центр раскрытия информации»; без логотипа там первая буква названия</span>
+                  <div className={css.docRow} style={{ gridTemplateColumns: "auto auto 1fr" }}>
+                    {issuer.logo ? (
+                      <CmsImage className={css.thumb} src={issuer.logo} alt="" style={{ objectFit: "contain", background: "#fff" }} />
+                    ) : (
+                      <span className={css.docFile}>Нет логотипа</span>
+                    )}
+                    <label className={css.ghost} style={{ display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>
+                      {busy ? "Загрузка…" : issuer.logo ? "Заменить" : "Загрузить с ПК"}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/gif"
+                        hidden
+                        disabled={busy}
+                        onChange={async (event) => {
+                          const file = event.target.files?.[0];
+                          event.target.value = "";
+                          if (!file) return;
+                          const media = await upload(file);
+                          setIssuer((current) => (current ? { ...current, logo: media.url } : current));
+                        }}
+                      />
+                    </label>
+                    {issuer.logo ? (
+                      <button className={css.danger} type="button" style={{ justifySelf: "start" }} onClick={() => setIssuer({ ...issuer, logo: "" })}>
+                        Убрать
+                      </button>
+                    ) : null}
+                  </div>
+                  <small className={css.note}>Лучше квадратный знак компании (PNG с прозрачным фоном, от 120×120).</small>
+                </div>
+                <TextField
                   label="Порядок в списке"
                   type="number"
                   value={String(issuer.order ?? "")}
@@ -361,8 +402,15 @@ export function IssuersManager() {
                   <tr key={item.id}>
                     <td>{item.order}</td>
                     <td className={css.wrap}>
-                      <b>{item.name}</b>
-                      <div className={css.note}>{item.slug}</div>
+                      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                        {item.logo ? (
+                          <CmsImage src={item.logo} alt="" style={{ width: 32, height: 32, objectFit: "contain", flex: "none", background: "#fff", borderRadius: 8 }} />
+                        ) : null}
+                        <div>
+                          <b>{item.name}</b>
+                          <div className={css.note}>{item.slug}</div>
+                        </div>
+                      </div>
                     </td>
                     <td>
                       <span className={css.status} data-on={/^актив/i.test(item.status) ? "published" : "draft"}>

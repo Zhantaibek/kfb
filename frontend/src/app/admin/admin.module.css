@@ -1887,3 +1887,94 @@ button.visitStat[data-on] {
   border-color: var(--admin-brand);
   color: var(--admin-brand-strong, var(--admin-brand));
 }
+
+/* Выбор из длинного списка с поиском (компания в форме новости). */
+.combo {
+  position: relative;
+}
+
+.combo input {
+  width: 100%;
+  padding-right: 44px;
+}
+
+.combo[data-open] input {
+  border-color: var(--admin-brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--admin-brand) 18%, transparent);
+}
+
+.comboToggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--admin-muted);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.comboToggle svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  transition: transform 0.15s ease;
+}
+
+.combo[data-open] .comboToggle svg {
+  transform: rotate(180deg);
+}
+
+.comboList {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 320px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--admin-line);
+  border-radius: 12px;
+  background: var(--admin-surface);
+  box-shadow: 0 14px 34px rgba(15, 40, 50, 0.16);
+}
+
+.comboList li {
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: var(--admin-ink);
+  font-size: 14px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.comboList li[data-active] {
+  background: color-mix(in srgb, var(--admin-brand) 12%, var(--admin-surface));
+}
+
+.comboList li[aria-selected="true"] {
+  color: var(--admin-brand-strong, var(--admin-brand));
+  font-weight: 700;
+}
+
+.comboList mark {
+  padding: 0 1px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--admin-brand) 28%, transparent);
+  color: inherit;
+}
+
+.comboList .comboEmpty {
+  color: var(--admin-muted);
+  cursor: default;
+}

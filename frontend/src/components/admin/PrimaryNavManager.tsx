@@ -55,6 +55,8 @@ export function PrimaryNavManager({
   const [editing, setEditing] = useState<Partial<CmsMenuItem> | null>(null);
   const [lang, setLang] = useState<ContentLang>("ru");
   const sorted = [...items].sort((a, b) => a.order - b.order);
+  // Короткое название нужно только строке навигации шапки: там мало места.
+  const withShort = group === "primary" && !parentId;
 
   function open(item: Partial<CmsMenuItem>) {
     setLang("ru");
@@ -71,6 +73,7 @@ export function PrimaryNavManager({
     }
     const item = {
       label: editing.label,
+      shortLabel: withShort ? (editing.shortLabel ?? "").trim() : "",
       href: editing.href?.trim() || "/",
       group,
       order: Number(editing.order) || sorted.length + 1,
@@ -145,6 +148,30 @@ export function PrimaryNavManager({
                 required
               />
             </label>
+            {withShort ? (
+              <label className={css.field}>
+                <span>Короткое название в шапке (необязательно)</span>
+                <input
+                  value={readLocaleField(editing, lang, "shortLabel")}
+                  maxLength={40}
+                  placeholder={readLocaleField(editing, lang, "label")}
+                  onChange={(event) =>
+                    setEditing(
+                      writeLocaleField(
+                        editing,
+                        lang,
+                        "shortLabel",
+                        event.target.value,
+                      ),
+                    )
+                  }
+                />
+                <small className={css.note}>
+                  Показывается в строке шапки, чтобы все пункты поместились; полное название — в подсказке при наведении и в
+                  меню-бургере. Пусто — в шапке полное.
+                </small>
+              </label>
+            ) : null}
             {withHref ? (
               <label className={css.field}>
                 <span>Ссылка</span>
@@ -185,6 +212,9 @@ export function PrimaryNavManager({
                     {item.label}
                     <LocaleDots i18n={item.i18n} fields={fields} item={item} />
                   </b>
+                  {withShort && item.shortLabel ? (
+                    <div className={css.note}>В шапке: «{item.shortLabel}»</div>
+                  ) : null}
                   {withHref ? (
                     <div className={css.note}>{item.href}</div>
                   ) : null}

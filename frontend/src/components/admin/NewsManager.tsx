@@ -66,6 +66,35 @@ function today() {
   return `${String(date.getDate()).padStart(2, "0")}.${String(date.getMonth() + 1).padStart(2, "0")}.${date.getFullYear()}`;
 }
 
+/** Для поиска компании: без регистра, кавычек и «ё». */
+function searchKey(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/ё/g, "е")
+    .replace(/["«»“”„'`]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Название с подсвеченным найденным фрагментом (ищется без учёта регистра и «ё»). */
+function Highlight({ text, query }: { text: string; query: string }) {
+  if (!query) return <>{text}</>;
+  const lower = text.toLowerCase().replace(/ё/g, "е");
+  const at = lower.indexOf(query);
+  if (at < 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, at)}
+      <mark>{text.slice(at, at + query.length)}</mark>
+      {text.slice(at + query.length)}
+    </>
+  );
+}
+
+/**
+ * Выбор компании для новости: выпадающий список с поиском. Печатаете часть названия («банк азии», «оксус») —
+ * список сужается; стрелки ↑↓ и Enter выбирают, Esc закрывает. Ищет по названию, коду бумаги и адресу страницы.
+ */
 function IssuerSelect({
   value,
   issuers,
@@ -77,23 +106,133 @@ function IssuerSelect({
   error?: string;
   onChange: (slug: string) => void;
 }) {
-  const issuersByName = [...issuers].sort((a, b) => a.name.localeCompare(b.name, "ru"));
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [active, setActive] = useState(0);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const issuersByName = useMemo(() => [...issuers].sort((a, b) => a.name.localeCompare(b.name, "ru")), [issuers]);
   const current = value ? issuers.find((item) => item.slug === value) : undefined;
+  const q = searchKey(query);
+  const found = useMemo(
+    () => (q ? issuersByName.filter((item) => searchKey(`${item.name} ${item.security ?? ""} ${item.slug}`).includes(q)) : issuersByName),
+    [issuersByName, q],
+  );
+
+  // Клик мимо списка — закрыть.
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: MouseEvent) => {
+      if (!boxRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, [open]);
+
+  // Выделенный стрелками пункт — всегда виден в списке.
+  useEffect(() => {
+    if (open) listRef.current?.querySelector<HTMLElement>(`[data-index="${active}"]`)?.scrollIntoView({ block: "nearest" });
+  }, [active, open]);
+
+  function show() {
+    setQuery("");
+    setActive(Math.max(0, issuersByName.findIndex((item) => item.slug === value)));
+    setOpen(true);
+  }
+
+  function pick(slug: string) {
+    onChange(slug);
+    setOpen(false);
+    setQuery("");
+  }
+
+  function onKey(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      if (!open) return show();
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      setActive((index) => Math.min(Math.max(index + step, 0), Math.max(found.length - 1, 0)));
+    } else if (event.key === "Enter") {
+      // Enter в поиске выбирает компанию, а не отправляет форму новости.
+      event.preventDefault();
+      if (open && found[active]) pick(found[active].slug);
+      else if (!open) show();
+    } else if (event.key === "Escape" && open) {
+      event.preventDefault();
+      setOpen(false);
+      setQuery("");
+    }
+  }
 
   return (
-    <label className={`${css.field} ${css.wide}`}>
-      <span>Компания</span>
-      <select value={value} onChange={(event) => onChange(event.target.value)} aria-invalid={error ? true : undefined}>
-        <option value="">Выберите компанию</option>
-        {issuersByName.map((item) => (
-          <option key={item.slug} value={item.slug}>
-            {item.name}
-          </option>
-        ))}
-      </select>
-      {current ? <p className={css.picked}>Дальше напишите новость для «{current.name}».</p> : null}
+    <div className={`${css.field} ${css.wide}`}>
+      <span id="issuer-label">Компания</span>
+      <div className={css.combo} ref={boxRef} data-open={open ? "true" : undefined}>
+        <input
+          role="combobox"
+          aria-labelledby="issuer-label"
+          aria-expanded={open}
+          aria-controls="issuer-list"
+          aria-autocomplete="list"
+          aria-activedescendant={open && found[active] ? `issuer-${found[active].slug}` : undefined}
+          aria-invalid={error ? true : undefined}
+          value={open ? query : current?.name ?? ""}
+          placeholder={open ? "Начните вводить название…" : "Выберите компанию"}
+          onFocus={() => !open && show()}
+          onClick={() => !open && show()}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setActive(0);
+            if (!open) setOpen(true);
+          }}
+          onKeyDown={onKey}
+          autoComplete="off"
+        />
+        <button
+          type="button"
+          className={css.comboToggle}
+          tabIndex={-1}
+          aria-label={open ? "Закрыть список" : "Открыть список компаний"}
+          onClick={() => (open ? setOpen(false) : show())}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+        {open ? (
+          <ul className={css.comboList} id="issuer-list" role="listbox" ref={listRef} aria-labelledby="issuer-label">
+            {found.map((item, index) => (
+              <li
+                key={item.slug}
+                id={`issuer-${item.slug}`}
+                role="option"
+                data-index={index}
+                aria-selected={item.slug === value}
+                data-active={index === active ? "true" : undefined}
+                onMouseEnter={() => setActive(index)}
+                // mousedown, а не click: иначе поле теряет фокус раньше, чем выбор сработает.
+                onMouseDown={(event) => {
+                  event.preventDefault();
+                  pick(item.slug);
+                }}
+              >
+                <Highlight text={item.name} query={q} />
+                {item.slug === value ? <span aria-hidden="true"> ✓</span> : null}
+              </li>
+            ))}
+            {!found.length ? <li className={css.comboEmpty}>Ничего не найдено. Проверьте написание или введите часть названия.</li> : null}
+          </ul>
+        ) : null}
+      </div>
+      {open ? (
+        <small>
+          {q ? `Найдено: ${found.length} из ${issuersByName.length}` : `Всего компаний: ${issuersByName.length}`} · ↑↓ — выбрать, Enter — подтвердить, Esc — закрыть
+        </small>
+      ) : current ? (
+        <p className={css.picked}>Дальше напишите новость для «{current.name}».</p>
+      ) : null}
       {error ? <p className={css.fieldError}>{error}</p> : null}
-    </label>
+    </div>
   );
 }
 

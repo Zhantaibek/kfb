@@ -343,6 +343,8 @@ export async function createItem(collection: MutableCollection, item: Record<str
           count: row.count,
           price: row.price,
           status: row.status,
+          logo: row.logo ?? "",
+          website: row.website ?? "",
           sortOrder: row.order,
           updatedAt: new Date(row.updatedAt),
         },
@@ -402,6 +404,7 @@ export async function createItem(collection: MutableCollection, item: Record<str
         data: {
           id: row.id,
           label: row.label,
+          shortLabel: row.shortLabel ?? "",
           href: row.href,
           menuGroup: row.group,
           sortOrder: row.order,
@@ -575,6 +578,8 @@ export async function updateItem(collection: MutableCollection, id: string, item
           count: row.count,
           price: row.price,
           status: row.status,
+          logo: row.logo ?? "",
+          website: row.website ?? "",
           sortOrder: row.order,
           updatedAt: new Date(row.updatedAt),
         },
@@ -639,6 +644,7 @@ export async function updateItem(collection: MutableCollection, id: string, item
         where: { id },
         data: {
           label: row.label,
+          shortLabel: row.shortLabel ?? "",
           href: row.href,
           menuGroup: row.group,
           sortOrder: row.order,

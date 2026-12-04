@@ -6,6 +6,7 @@ import { ConceptSwitch } from "../_shared/ConceptSwitch";
 import { FullChart } from "../_shared/FullChart";
 import { Delta, Feed, Leaders, MarketTabs, Partners, Trades, TradingRows } from "../_shared/FullBlocks";
 import { Auctions, Footer, NewsCards, PhotoServices, SiteHeader, Steps, Tape, Urgent } from "../_shared/HomeBits";
+import { IndustryStrip } from "../_shared/HomeSections";
 import { heroSlides, homeServices, loadFullHome } from "../_shared/full-home";
 import { num, pct } from "../_shared/data";
 import { mergeCss } from "../_shared/merge-css";
@@ -194,6 +195,10 @@ export default async function RubrikiConcept() {
                   </Link>
                 </div>
               </div>
+            </div>
+            {/* Фото отраслей эмитентов — плитки ведут в листинг. */}
+            <div style={{ marginTop: 48 }}>
+              <IndustryStrip css={css} id="rubriki-industry" title="Отрасли эмитентов" />
             </div>
           </Rubric>
 

@@ -80,7 +80,7 @@ export function menuToPrimaryNav(items: CmsMenuItem[]): SiteLink[] {
   return items
     .filter((item) => item.group === "primary" && !item.parentId)
     .sort((a, b) => a.order - b.order)
-    .map((item) => ({ href: item.href, label: item.label }));
+    .map((item) => ({ href: item.href, label: item.label, short: item.shortLabel?.trim() || undefined }));
 }
 
 /** Колонки футера из группы «footer»: верхний уровень — заголовок, дети — ссылки. */

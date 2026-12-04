@@ -5,7 +5,7 @@ import { ConceptSwitch } from "../_shared/ConceptSwitch";
 import { FullChart } from "../_shared/FullChart";
 import { Delta, Feed, Leaders, Partners, Trades, TradingRows } from "../_shared/FullBlocks";
 import { Auctions, Footer, NewsCards, Services, SiteHeader, Steps, Tape, Urgent } from "../_shared/HomeBits";
-import { SectionHead, SlidesRow } from "../_shared/HomeSections";
+import { IndustryStrip, SectionHead, SlidesRow } from "../_shared/HomeSections";
 import { heroSlides, loadFullHome } from "../_shared/full-home";
 import { num, pct } from "../_shared/data";
 import { mergeCss } from "../_shared/merge-css";
@@ -172,6 +172,9 @@ export default async function SektoryConcept() {
                 </div>
               </div>
             </section>
+
+            {/* Фото отраслей эмитентов — плитки ведут в листинг. */}
+            <IndustryStrip css={css} id="sektory-industry" />
 
             <SlidesRow css={css} />
 
