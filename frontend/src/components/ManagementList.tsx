@@ -25,6 +25,10 @@ function Person({ person }: { person: CmsManagementPerson }) {
   return (
     <details className={css.person}>
       <summary className={css.head} onClick={toggleDetails}>
+        {/* Фото видно и в свёрнутом списке; без фото — инициалы. */}
+        <span className={css.avatar} aria-hidden="true">
+          {person.photo ? <CmsImage src={person.photo} alt="" loading="lazy" decoding="async" /> : initials(person.name)}
+        </span>
         <span className={css.headText}>
           <b>{person.name}</b>
           <small>{person.role}</small>

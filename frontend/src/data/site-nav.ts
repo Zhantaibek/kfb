@@ -22,7 +22,8 @@ export const sitePrimaryNav: SiteLink[] = [
   { href: "/market", label: "Статистика торгов" },
   { href: "/disclosure", label: "Центр раскрытия информации" },
   { href: "/sustainable", label: "Сектор устойчивого развития" },
-  { href: "/gcb/invest", label: "Инвестиции в ГЦБ" },
+  // Как в шапке kse.kg: «Инвестиции в ГЦБ» ведёт на страницу ГЦБ биржи, а не на наш лендинг /gcb/invest.
+  { href: "https://www.kse.kg/gsb.html", label: "Инвестиции в ГЦБ" },
   { href: EDU_URL, label: "Учебный центр" },
 ];
 
